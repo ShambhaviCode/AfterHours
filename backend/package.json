@@ -1,0 +1,31 @@
+{
+  "name": "@afterhours/backend",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "esbuild src/handler.ts --bundle --platform=node --target=node22 --format=esm --minify --sourcemap --outfile=dist/handler.mjs --banner:js=\"import { createRequire } from 'module'; const require = createRequire(import.meta.url);\"",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-runtime": "^3.1193.0",
+    "@aws-sdk/client-cognito-identity-provider": "^3.1193.0",
+    "@aws-sdk/client-dynamodb": "^3.1193.0",
+    "@aws-sdk/client-polly": "^3.1193.0",
+    "@aws-sdk/client-s3": "^3.1193.0",
+    "@aws-sdk/client-transcribe-streaming": "^3.1193.0",
+    "@aws-sdk/lib-dynamodb": "^3.1193.0",
+    "@aws-sdk/s3-presigned-post": "^3.1193.0",
+    "@aws-sdk/s3-request-presigner": "^3.1193.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/aws-lambda": "^8.10.165",
+    "@types/node": "^26.6.12",
+    "aws-sdk-client-mock": "^4.1.0",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2",
+    "vitest": "^5.1.2"
+  }
+}

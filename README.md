@@ -1,2 +1,83 @@
 # AfterHours
 A little time for yourself.
+
+AfterHours is a voice-first wellbeing companion. You tap the mic and talk to **Lumi**, an original AI companion. Your speech is transcribed by **Amazon Transcribe**, Lumi replies through **Amazon Bedrock**, and the reply is spoken aloud by **Amazon Polly**. You can save the moment as a private journal reflection, and gentle activities (breathing, gratitude, self-reflection, tiny habits) track progress without streak pressure.
+
+> AfterHours is not a therapy replacement, medical application or diagnostic tool.
+
+## What's in the repo
+
+| Folder | What it is |
+| --- | --- |
+| `app/` | React 19 + TypeScript + Vite single-page app (Fredoka / Nunito Sans, Framer Motion, Amplify Auth) |
+| `backend/` | Lambda API in TypeScript (Bedrock, Transcribe streaming, Polly, DynamoDB, S3, Cognito admin), Vitest tests |
+| `infra/` | AWS CDK stack that deploys everything, including the website |
+| `docs/` | Architecture, environment, and the 3-minute demo script |
+
+## Quick start: preview the UI (no AWS needed)
+
+```bash
+npm install
+npm run dev            # http://localhost:5173
+```
+
+Without a backend configured, the app runs in **demo mode**. A striped banner says so on every screen. Mic capture and the waveform are real, but transcription and Lumi's replies are labelled sample text and data stays in the browser. Demo mode is only for previewing the interface.
+
+## Deploy to AWS (one command)
+
+Prerequisites: Node 20+, AWS CLI credentials, CDK bootstrapped once (`npx cdk bootstrap` from `infra/`).
+
+1. **Bedrock model access.** In the Bedrock console for your region, make sure the default model can be invoked. The default is the Claude Haiku 4.5 inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`. First-time Anthropic use may require submitting the use-case form. Any Bedrock Converse-compatible model works; see the env table.
+2. Deploy:
+
+   ```bash
+   npm run deploy         # builds backend + app, then cdk deploy
+   ```
+
+   CDK prints `WebUrl`. Open it. That's the live app, already configured (CDK writes `/config.json` next to the site).
+3. Optional, local dev against your AWS backend:
+
+   ```bash
+   npm run config:local   # writes app/public/config.json from cdk-outputs.json
+   npm run dev
+   ```
+
+Clean up with `npm run destroy -w infra`. By default data is deleted with the stack. Deploy with `-c retainData=true` to keep the table and bucket.
+
+### Google sign-in (optional)
+
+Create a Google OAuth client and store its secret in Secrets Manager. Then deploy with:
+
+```bash
+cd infra && npx cdk deploy -c googleClientId=XXX.apps.googleusercontent.com -c googleClientSecretName=afterhours/google
+```
+
+Add `https://<OAuthDomain>/oauth2/idpresponse` as an authorised redirect URI in Google. The "Continue with Google" button appears only when this is configured.
+
+## Configuration
+
+| Name | Where | Default | Purpose |
+| --- | --- | --- | --- |
+| `bedrockModelId` | CDK context | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Model for replies, summaries and daily prompts. Use an `eu.`/`apac.` profile outside the US, or e.g. `us.amazon.nova-lite-v1:0`. |
+| `localOrigins` | CDK context | `["http://localhost:5173"]` | Extra CORS + OAuth callback origins |
+| `retainData` | CDK context | `false` | Keep DynamoDB + audio bucket on stack deletion |
+| `googleClientId`, `googleClientSecretName` | CDK context | unset | Enables Google federation |
+| `CDK_DEFAULT_REGION` | env | `us-east-1` | Deployment region (needs Bedrock, Transcribe streaming, Polly neural) |
+| `TABLE_NAME`, `AUDIO_BUCKET`, `USER_POOL_ID`, `BEDROCK_MODEL_ID` | Lambda env | set by CDK | Backend wiring; never in frontend code |
+| `VITE_*` | `app/.env` | unset | Optional override of `/config.json` (see `app/.env.example`) |
+
+No AWS credentials ever reach the browser. The app only holds the Cognito ID token for the signed-in user.
+
+## Scripts
+
+```bash
+npm test          # backend API tests (Vitest + aws-sdk-client-mock) and audio-encoding tests
+npm run typecheck # all three workspaces
+npm run synth     # cdk synth (requires a built backend + app)
+```
+
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DEMO.md`](docs/DEMO.md).
+
+## License
+
+MIT

@@ -1,0 +1,8 @@
+{
+  "app": "npx tsx bin/afterhours.ts",
+  "context": {
+    "bedrockModelId": "us.anthropic.claude-haiku-4-5-20251001-v1:0",
+    "retainData": false,
+    "localOrigins": ["http://localhost:5173"]
+  }
+}
