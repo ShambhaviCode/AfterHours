@@ -18,7 +18,7 @@
 
 **🌬️ Tiny resets.** Guided breathing (1–5 minutes), three good things, one reflection question, and small habits like "step outside for five minutes". A daily affirmation that Lumi can read aloud starts the day.
 
-**🎶 Calm by design.** A soft winter soundscape plays in the background and pauses while you talk. Gentle button sounds, an expressive mascot and smooth animations. "Read this screen to me" reads any page aloud.
+**🎶 Calm by design.** A soft music-box soundscape plays in the background and pauses while you talk. Gentle button sounds, an expressive mascot and smooth animations. "Read this screen to me" reads any page aloud.
 
 **💛 Share the warmth.** Turn a reflection, your good things or your weekly insight into a pastel Lumi card for WhatsApp, Instagram and more. Invite a friend in one tap.
 

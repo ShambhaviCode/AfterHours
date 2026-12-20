@@ -45,7 +45,7 @@ Typing a journal entry at 10 pm when you're tired is a real barrier. Speaking is
 - **💭 Reframe a thought.** A CBT self-help skill: Bedrock names the thinking pattern in plain words, offers a kinder, balanced view and a tiny step. Crisis language is routed to helplines instead.
 - **🧭 Winter Quests.** Name a goal ("get more daylight") and Bedrock turns it into 4–5 gentle steps, saved to DynamoDB. Each completed step counts toward your progress.
 - **☀️ Daily affirmation** on Home, which Lumi reads aloud with Polly.
-- **🎶 Soundscape and read-aloud.** A generated winter soundscape pauses automatically while you talk, alongside soft button sounds. "Read this screen to me" reads any page aloud with Amazon Polly.
+- **🎶 Soundscape and read-aloud.** A soft generated music-box soundscape (no noise) pauses automatically while you talk, alongside soft button sounds. "Read this screen to me" reads any page aloud with Amazon Polly.
 - **Shareable cards.** Turn a reflection, your three good things or your weekly insight into a pastel Lumi card sized for Instagram and WhatsApp. It opens the phone's share sheet, and only the title and summary go on the card.
 - **Useful all year.** Winter is where the need is sharpest, but nothing is seasonal-only.
 

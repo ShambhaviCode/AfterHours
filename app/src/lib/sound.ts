@@ -1,6 +1,6 @@
 /**
  * AfterHours soundscape, generated live with Web Audio (no audio files):
- * a slow, breathing winter pad, soft wind, occasional chimes, and gentle UI clicks.
+ * a soft music-box melody over a very quiet warm chord (no noise), and gentle UI clicks.
  * It ducks automatically while the mic records or Lumi speaks, so it never
  * reaches Amazon Transcribe or talks over Polly.
  */
@@ -58,74 +58,68 @@ function buildAmbient() {
   ambientBus.gain.value = 0;
   ambientBus.connect(master);
 
-  // Warm pad: Fmaj9-ish voicing through a soft low-pass, slowly "breathing".
+  // A very quiet, warm chord of pure sine tones (no noise, nothing that hums like a fan).
   const pad = c.createGain();
-  pad.gain.value = 0.045;
+  pad.gain.value = 0.018;
   const lp = c.createBiquadFilter();
   lp.type = 'lowpass';
-  lp.frequency.value = 900;
+  lp.frequency.value = 1400;
   pad.connect(lp).connect(ambientBus);
-  [174.6, 220, 261.6, 329.6, 392].forEach((f, i) => {
+  [261.6, 329.6, 392].forEach((f) => {
     const o = c.createOscillator();
-    o.type = i % 2 ? 'sine' : 'triangle';
+    o.type = 'sine';
     o.frequency.value = f;
-    o.detune.value = (i - 2) * 4;
-    const g = c.createGain();
-    g.gain.value = 0.18;
-    o.connect(g).connect(pad);
+    o.connect(pad);
     o.start();
   });
   const breath = c.createOscillator();
-  breath.frequency.value = 0.08;
+  breath.frequency.value = 0.07;
   const breathDepth = c.createGain();
-  breathDepth.gain.value = 0.018;
+  breathDepth.gain.value = 0.008;
   breath.connect(breathDepth).connect(pad.gain);
   breath.start();
 
-  // Soft wind: filtered noise with a slow sweep.
-  const buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate);
-  const d = buf.getChannelData(0);
-  for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-  const noise = c.createBufferSource();
-  noise.buffer = buf;
-  noise.loop = true;
-  const bp = c.createBiquadFilter();
-  bp.type = 'bandpass';
-  bp.frequency.value = 500;
-  bp.Q.value = 0.7;
-  const wind = c.createGain();
-  wind.gain.value = 0.012;
-  noise.connect(bp).connect(wind).connect(ambientBus);
-  noise.start();
-  const sweep = c.createOscillator();
-  sweep.frequency.value = 0.05;
-  const sweepDepth = c.createGain();
-  sweepDepth.gain.value = 250;
-  sweep.connect(sweepDepth).connect(bp.frequency);
-  sweep.start();
-
   scheduleChime();
+}
+
+// Soft music-box melody: pentatonic notes, gentle attack, long fade.
+const MELODY = [523.3, 659.3, 784, 659.3, 587.3, 523.3, 440, 523.3, 587.3, 784, 880, 784];
+let step = 0;
+
+function bell(freq: number, when: number, gain: number) {
+  if (!ctx || !ambientBus) return;
+  const o = ctx.createOscillator();
+  o.type = 'sine';
+  o.frequency.value = freq;
+  const h = ctx.createOscillator(); // a quiet octave overtone makes it sound like a music box
+  h.type = 'sine';
+  h.frequency.value = freq * 2;
+  const hg = ctx.createGain();
+  hg.gain.value = 0.25;
+  const g = ctx.createGain();
+  g.gain.setValueAtTime(0, when);
+  g.gain.linearRampToValueAtTime(gain, when + 0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001, when + 2.8);
+  o.connect(g);
+  h.connect(hg).connect(g);
+  g.connect(ambientBus);
+  o.start(when);
+  h.start(when);
+  o.stop(when + 2.9);
+  h.stop(when + 2.9);
 }
 
 function scheduleChime() {
   window.clearTimeout(chimeTimer);
   chimeTimer = window.setTimeout(() => {
-    if (ctx && ambientBus && prefs.ambient) {
-      const notes = [523.3, 587.3, 659.3, 784, 880, 1046.5];
-      const o = ctx.createOscillator();
-      o.type = 'sine';
-      o.frequency.value = notes[Math.floor(Math.random() * notes.length)];
-      const g = ctx.createGain();
-      const t = ctx.currentTime;
-      g.gain.setValueAtTime(0, t);
-      g.gain.linearRampToValueAtTime(0.035, t + 0.02);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + 3.5);
-      o.connect(g).connect(ambientBus);
-      o.start(t);
-      o.stop(t + 3.6);
+    if (ctx && ambientBus && prefs.ambient && ducked === 0) {
+      const t = ctx.currentTime + 0.05;
+      bell(MELODY[step % MELODY.length], t, 0.03);
+      if (step % 4 === 3) bell(MELODY[(step + 2) % MELODY.length] / 2, t + 0.4, 0.018);
+      step++;
     }
     scheduleChime();
-  }, 5000 + Math.random() * 7000);
+  }, 1400 + Math.random() * 900);
 }
 
 function applyAmbient() {
