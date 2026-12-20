@@ -1,0 +1,17 @@
+{
+  "name": "afterhours",
+  "private": true,
+  "version": "1.0.0",
+  "description": "AfterHours — A little time for yourself. Voice-first AI wellbeing companion on AWS.",
+  "workspaces": ["app", "backend", "infra"],
+  "scripts": {
+    "dev": "npm run dev -w app",
+    "build": "npm run build -w backend && npm run build -w app",
+    "test": "npm test -w backend && npm test -w app",
+    "typecheck": "npm run typecheck -w backend && npm run typecheck -w app && npm run typecheck -w infra",
+    "synth": "npm run synth -w infra",
+    "deploy": "npm run build && npm run deploy -w infra",
+    "config:local": "node scripts/write-local-config.mjs"
+  },
+  "license": "MIT"
+}
