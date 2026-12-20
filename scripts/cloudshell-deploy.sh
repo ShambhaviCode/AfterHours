@@ -21,13 +21,24 @@ if [ "$NODE_MAJOR" -lt 22 ]; then
 fi
 echo "  node $(node -v)"
 
-echo "▶ Checking Bedrock model access (Amazon Nova Lite)…"
-if aws bedrock-runtime converse --model-id us.amazon.nova-lite-v1:0 \
-     --messages '[{"role":"user","content":[{"text":"Say hi in two words."}]}]' \
-     --inference-config '{"maxTokens":10}' --query 'output.message.content[0].text' --output text >/dev/null 2>&1; then
-  echo "  Bedrock OK"
+echo "▶ Finding a Bedrock model that works in $REGION…"
+MODEL="${BEDROCK_MODEL_ID:-}"
+if [ -z "$MODEL" ]; then
+  for m in apac.amazon.nova-lite-v1:0 au.amazon.nova-lite-v1:0 us.amazon.nova-lite-v1:0 eu.amazon.nova-lite-v1:0 amazon.nova-lite-v1:0 \
+           global.amazon.nova-2-lite-v1:0 apac.amazon.nova-micro-v1:0 au.anthropic.claude-haiku-4-5-20251001-v1:0 \
+           apac.anthropic.claude-3-haiku-20240307-v1:0 global.anthropic.claude-haiku-4-5-20251001-v1:0; do
+    if aws bedrock-runtime converse --region "$REGION" --model-id "$m" \
+         --messages '[{"role":"user","content":[{"text":"Say hi in two words."}]}]' \
+         --inference-config '{"maxTokens":10}' --query 'output.message.content[0].text' --output text >/dev/null 2>&1; then
+      MODEL="$m"; break
+    fi
+  done
+fi
+if [ -z "$MODEL" ]; then
+  echo "  ⚠ No Bedrock model answered in $REGION. Deploying with apac.amazon.nova-lite-v1:0; chat will fail until Bedrock access is available."
+  MODEL="apac.amazon.nova-lite-v1:0"
 else
-  echo "  ⚠ Bedrock call failed. Open the Bedrock console in $REGION → Model access and make sure Amazon Nova Lite is available, then re-run."
+  echo "  using $MODEL"
 fi
 
 echo "▶ Fetching code ($BRANCH)…"
@@ -53,7 +64,7 @@ if aws cloudformation describe-stacks --stack-name AfterHours >/dev/null 2>&1; t
 fi
 
 echo "▶ Deploying AfterHours…"
-(cd infra && npx cdk deploy AfterHours --require-approval never --outputs-file ../cdk-outputs.json)
+(cd infra && npx cdk deploy AfterHours --require-approval never -c bedrockModelId="$MODEL" --outputs-file ../cdk-outputs.json)
 
 URL=$(node -e 'console.log(require("./cdk-outputs.json").AfterHours.WebUrl)')
 echo
