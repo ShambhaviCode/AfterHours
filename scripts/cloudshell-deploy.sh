@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# One-shot AfterHours deploy for AWS CloudShell (or any machine with Node 20+, git and AWS credentials).
+# One-shot AfterHours deploy for AWS CloudShell (or any machine with Node 22+ (auto-installed if missing), git and AWS credentials).
 set -euo pipefail
 BRANCH="${AFTERHOURS_BRANCH:-feature/afterhours-app}"
 REGION="${AWS_REGION:-${AWS_DEFAULT_REGION:-us-east-1}}"
@@ -11,7 +11,15 @@ ACCOUNT=$(aws sts get-caller-identity --query Account --output text)
 export CDK_DEFAULT_ACCOUNT="$ACCOUNT"
 echo "  account $ACCOUNT · region $REGION"
 
-node -e 'const v=+process.versions.node.split(".")[0]; if(v<20){console.error("Node 20+ required, found "+process.version); process.exit(1)}'
+NODE_MAJOR=$(node -p 'process.versions.node.split(".")[0]' 2>/dev/null || echo 0)
+if [ "$NODE_MAJOR" -lt 22 ]; then
+  echo "▶ Node $(node -v 2>/dev/null || echo none) found; fetching Node 22 into /tmp…"
+  ARCH=$(uname -m); case "$ARCH" in x86_64) NA=x64;; aarch64|arm64) NA=arm64;; *) NA=x64;; esac
+  NV=$(curl -fsSL https://nodejs.org/dist/latest-v22.x/SHASUMS256.txt | grep -o "node-v22[^ ]*-linux-$NA.tar.xz" | head -1)
+  mkdir -p /tmp/node22 && curl -fsSL "https://nodejs.org/dist/latest-v22.x/$NV" | tar -xJ -C /tmp/node22 --strip-components=1
+  export PATH="/tmp/node22/bin:$PATH"
+fi
+echo "  node $(node -v)"
 
 echo "▶ Checking Bedrock model access (Amazon Nova Lite)…"
 if aws bedrock-runtime converse --model-id us.amazon.nova-lite-v1:0 \
