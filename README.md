@@ -28,7 +28,7 @@ Without a backend configured, the app runs in **demo mode**. A striped banner sa
 Open AWS CloudShell in **us-east-1** and paste:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/ShambhaviCode/AfterHours/feature/afterhours-app/scripts/cloudshell-deploy.sh | bash
+git clone --depth 1 -b feature/afterhours-app https://github.com/ShambhaviCode/AfterHours /tmp/ah-src && bash /tmp/ah-src/scripts/cloudshell-deploy.sh
 ```
 
 It checks your account and region, bootstraps CDK if needed, builds, deploys, and prints the live URL. No Docker or local setup needed.
