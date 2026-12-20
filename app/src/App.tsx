@@ -15,6 +15,8 @@ import { JournalList, JournalNew, JournalEntryScreen } from './screens/Journal';
 import { GrowHub, Breathe, Gratitude, Reflect, Habits, Letter } from './screens/Grow';
 import { Me } from './screens/Me';
 import { Reframe, Quests } from './screens/Tools';
+import { SkillsList, SkillLesson } from './screens/Skills';
+import { ChecksList, CheckRun } from './screens/Checks';
 import { Settings, Legal } from './screens/Settings';
 
 function Splash() {
@@ -94,6 +96,10 @@ function AnimatedRoutes() {
           <Route path="/grow/letter" element={<RequireAuth><Letter /></RequireAuth>} />
           <Route path="/grow/reframe" element={<RequireAuth><Reframe /></RequireAuth>} />
           <Route path="/grow/quests" element={<RequireAuth><Quests /></RequireAuth>} />
+          <Route path="/grow/skills" element={<RequireAuth><SkillsList /></RequireAuth>} />
+          <Route path="/grow/skills/:id" element={<RequireAuth><SkillLesson /></RequireAuth>} />
+          <Route path="/grow/checks" element={<RequireAuth><ChecksList /></RequireAuth>} />
+          <Route path="/grow/checks/:id" element={<RequireAuth><CheckRun /></RequireAuth>} />
           <Route path="/me" element={<RequireAuth nav><Me /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="/legal/:doc" element={<Legal />} />

@@ -12,6 +12,8 @@ import { useSession } from '../lib/store';
 import { shareCard } from '../lib/shareCard';
 
 const ACTIVITIES = [
+  { to: '/grow/skills', e: '📚', t: 'Skills', d: '3-minute lessons from CBT & self-compassion', c: 'tint-butter' },
+  { to: '/grow/checks', e: '🧩', t: 'Self-checks', d: 'Mood, worry, focus, personality & more, with badges', c: 'tint-powder' },
   { to: '/grow/reframe', e: '🌱', t: 'Reframe a thought', d: 'Spot the pattern, find a kinder view (CBT skill)', c: 'tint-lavender' },
   { to: '/grow/quests', e: '🧭', t: 'Winter Quests', d: 'Lumi turns a goal into small, gentle steps', c: 'tint-mint' },
   { to: '/grow/letter', e: '💌', t: 'Letter to Spring', d: 'A note to future you, sealed until winter ends', c: 'tint-peach' },

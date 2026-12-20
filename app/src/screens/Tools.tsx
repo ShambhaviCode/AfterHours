@@ -52,11 +52,13 @@ export function AffirmationCard() {
     }
   };
   return (
-    <section className="card tint-butter" style={{ marginTop: 18, position: 'relative', overflow: 'hidden' }} aria-label="Today’s affirmation">
-      <span className="eyebrow">☀️ Today’s affirmation</span>
-      <p className="display d-sm" style={{ margin: '8px 0 12px' }}>“{text}”</p>
-      <button className="pill-btn" onClick={hear} disabled={busy}>
-        {busy ? <Spinner size={16} /> : <Icon name="volume" size={16} />} Hear it from Lumi
+    <section className="card tint-butter row" style={{ marginTop: 18, padding: 16, alignItems: 'center' }} aria-label="Today’s affirmation">
+      <span className="grow">
+        <span className="eyebrow">☀️ Today’s affirmation</span>
+        <span className="display d-xs" style={{ display: 'block', marginTop: 4 }}>“{text}”</span>
+      </span>
+      <button className="icon-btn" onClick={hear} disabled={busy} aria-label="Hear today’s affirmation from Lumi">
+        {busy ? <Spinner size={18} /> : <Icon name="volume" size={20} />}
       </button>
     </section>
   );

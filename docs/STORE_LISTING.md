@@ -12,6 +12,10 @@
 
 **💭 Reframe a thought.** A self-help skill from CBT. Write down the thought that keeps circling, and Lumi helps you spot the pattern in everyday words, find a kinder and more balanced view, and pick one tiny step.
 
+**📚 Skills in three minutes.** Swipe-card lessons from CBT and self-compassion practice: thought traps, self-compassion, getting unstuck, kind boundaries, and light & rhythm in winter. Each one ends with something small to try.
+
+**🧩 Self-checks and badges.** Get to know yourself with validated questionnaires: a mood check (PHQ-9), a worry check (GAD-7), an attention check (ASRS), childhood experiences (ACE), narcissistic traits (NPI-16) and your Big Five personality type. Results stay on your device, and none of them is a diagnosis.
+
 **🧭 Winter Quests.** Name something you'd like to grow, like more daylight, an earlier bedtime or calling family. Lumi turns it into four or five gentle steps you can tick off.
 
 **🔍 Your week, gently noticed.** One tap and Lumi looks back over your last seven days of reflections, moods and activities. It spots one kind pattern and suggests a tiny step for next week.
