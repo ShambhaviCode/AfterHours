@@ -23,11 +23,21 @@ npm run dev            # http://localhost:5173
 
 Without a backend configured, the app runs in **demo mode**. A striped banner says so on every screen. Mic capture and the waveform are real, but transcription and Lumi's replies are labelled sample text and data stays in the browser. Demo mode is only for previewing the interface.
 
+## Deploy to AWS from CloudShell (fastest)
+
+Open AWS CloudShell in **us-east-1** and paste:
+
+```bash
+curl -fsSL https://raw.githubusercontent.com/ShambhaviCode/AfterHours/feature/afterhours-app/scripts/cloudshell-deploy.sh | bash
+```
+
+It checks your account and region, bootstraps CDK if needed, builds, deploys, and prints the live URL. No Docker or local setup needed.
+
 ## Deploy to AWS (one command)
 
 Prerequisites: Node 20+, AWS CLI credentials, CDK bootstrapped once (`npx cdk bootstrap` from `infra/`).
 
-1. **Bedrock model access.** In the Bedrock console for your region, make sure the default model can be invoked. The default is the Claude Haiku 4.5 inference profile `us.anthropic.claude-haiku-4-5-20251001-v1:0`. First-time Anthropic use may require submitting the use-case form. Any Bedrock Converse-compatible model works; see the env table.
+1. **Bedrock model.** The default is Amazon Nova Lite (`us.amazon.nova-lite-v1:0`), a first-party Bedrock model that needs no use-case form. To use Claude instead, deploy with `-c bedrockModelId=us.anthropic.claude-haiku-4-5-20251001-v1:0` (first-time Anthropic use requires the use-case form, and third-party models may be billed differently against promotional credits).
 2. Deploy:
 
    ```bash
@@ -58,7 +68,7 @@ Add `https://<OAuthDomain>/oauth2/idpresponse` as an authorised redirect URI in 
 
 | Name | Where | Default | Purpose |
 | --- | --- | --- | --- |
-| `bedrockModelId` | CDK context | `us.anthropic.claude-haiku-4-5-20251001-v1:0` | Model for replies, summaries and daily prompts. Use an `eu.`/`apac.` profile outside the US, or e.g. `us.amazon.nova-lite-v1:0`. |
+| `bedrockModelId` | CDK context | `us.amazon.nova-lite-v1:0` | Model for replies, summaries and daily prompts. Any Converse model or inference profile, e.g. `us.amazon.nova-pro-v1:0` or `us.anthropic.claude-haiku-4-5-20251001-v1:0`. Use an `eu.`/`apac.` profile outside the US. |
 | `localOrigins` | CDK context | `["http://localhost:5173"]` | Extra CORS + OAuth callback origins |
 | `retainData` | CDK context | `false` | Keep DynamoDB + audio bucket on stack deletion |
 | `googleClientId`, `googleClientSecretName` | CDK context | unset | Enables Google federation |

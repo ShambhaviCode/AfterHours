@@ -4,7 +4,7 @@ import { ageBandOf, type SafetyResult } from './safety.js';
 
 export const bedrock = new BedrockRuntimeClient({});
 
-export const MODEL_ID = () => process.env.BEDROCK_MODEL_ID || 'us.anthropic.claude-haiku-4-5-20251001-v1:0';
+export const MODEL_ID = () => process.env.BEDROCK_MODEL_ID || 'us.amazon.nova-lite-v1:0';
 
 export interface Profile {
   name?: string;
