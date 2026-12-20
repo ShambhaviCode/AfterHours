@@ -51,8 +51,9 @@ export async function queryPrefix<T>(
     const res = await ddb.send(
       new QueryCommand({
         TableName: TABLE(),
-        KeyConditionExpression: 'pk = :pk AND begins_with(sk, :p)',
-        ExpressionAttributeValues: { ':pk': pk(userId), ':p': prefix },
+        // DynamoDB rejects an empty string in key conditions, so "everything" queries by pk alone.
+        KeyConditionExpression: prefix ? 'pk = :pk AND begins_with(sk, :p)' : 'pk = :pk',
+        ExpressionAttributeValues: prefix ? { ':pk': pk(userId), ':p': prefix } : { ':pk': pk(userId) },
         ScanIndexForward: !opts.newestFirst,
         ExclusiveStartKey: start,
         Limit: opts.limit,

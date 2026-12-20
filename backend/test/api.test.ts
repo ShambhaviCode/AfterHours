@@ -48,7 +48,9 @@ beforeEach(() => {
   });
   ddb.on(QueryCommand).callsFake((i) => {
     const pk = i.ExpressionAttributeValues[':pk'];
-    const p = i.ExpressionAttributeValues[':p'];
+    const p = i.ExpressionAttributeValues[':p'] ?? '';
+    // Mirror real DynamoDB validation: empty strings are not allowed as key-condition values.
+    if (Object.values(i.ExpressionAttributeValues).some((v) => v === '')) throw Object.assign(new Error('empty AttributeValue'), { name: 'ValidationException' });
     let items = [...store.values()].filter((it) => it.pk === pk && it.sk.startsWith(p)).sort((a, b) => a.sk.localeCompare(b.sk));
     if (i.ScanIndexForward === false) items.reverse();
     if (i.Limit) items = items.slice(0, i.Limit);
