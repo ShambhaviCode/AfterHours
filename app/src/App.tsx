@@ -61,6 +61,7 @@ function AnimatedRoutes() {
   const key = location.pathname.startsWith('/talk') ? '/talk' : location.pathname;
   useEffect(() => {
     window.scrollTo(0, 0);
+    document.querySelector('.app-scroll')?.scrollTo(0, 0);
   }, [key]);
   return (
     <MotionConfig reducedMotion={profile.accessibility?.reducedMotion ? 'always' : 'user'}>
@@ -102,13 +103,46 @@ function AnimatedRoutes() {
   );
 }
 
+/** Shown beside the app frame on wide screens only. */
+function DesktopIntro() {
+  return (
+    <aside className="stage-intro" aria-label="About AfterHours">
+      <div className="intro-logo">
+        <img src="/favicon.svg" width={52} height={52} alt="" style={{ borderRadius: 16 }} />
+        <span className="display d-md">AfterHours</span>
+      </div>
+      <h1 className="display" style={{ fontSize: 'clamp(2.4rem, 4vw, 3.6rem)', lineHeight: 1.02 }}>
+        A little <span className="hl">time for yourself</span>.
+      </h1>
+      <p className="lede">Tap the mic and talk it out with Lumi. Save what matters to a private journal, and take tiny resets through the long winter evenings.</p>
+      <div className="intro-feats">
+        <div className="intro-feat"><span>🎙️</span>Voice-first companion</div>
+        <div className="intro-feat"><span>📓</span>Private journal</div>
+        <div className="intro-feat"><span>🌬️</span>Breathing & gratitude</div>
+        <div className="intro-feat"><span>🔒</span>Delete everything anytime</div>
+      </div>
+      <div className="aws-row">
+        {['Bedrock', 'Transcribe', 'Polly', 'Cognito', 'Lambda', 'API Gateway', 'DynamoDB', 'S3'].map((s) => (
+          <span key={s} className="chip">{s}</span>
+        ))}
+      </div>
+      <p className="small faint" style={{ margin: 0 }}>Best on your phone, and works on any screen.</p>
+    </aside>
+  );
+}
+
 export function App() {
   return (
     <SessionProvider>
       <BrowserRouter>
-        <div className="app-shell">
-          {isDemo() && <div className="demo-banner">Demo mode · not connected to AWS · sample replies</div>}
-          <AnimatedRoutes />
+        <div className="stage">
+          <DesktopIntro />
+          <div className="app-shell">
+            {isDemo() && <div className="demo-banner">Demo mode · not connected to AWS · sample replies</div>}
+            <div className="app-scroll">
+              <AnimatedRoutes />
+            </div>
+          </div>
         </div>
       </BrowserRouter>
     </SessionProvider>

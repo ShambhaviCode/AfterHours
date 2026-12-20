@@ -8,6 +8,26 @@
 
 AfterHours is a voice-first companion for the hardest hour of a winter day: the long, dark evening when routines slip and people go quiet. Tap the mic, say what's on your mind, and Lumi listens, answers out loud, and helps you keep a small daily habit of reflection.
 
+## Judging criteria at a glance
+
+### 1. Who it's for, and why they'd use it this season
+**For:** students and young professionals (13+, with extra safeguards for teens) whose winter evenings get long, dark and quiet. Typical users are people away from home for the holidays, people working late as the sun sets at 5 pm, and anyone whose walks, meet-ups and bedtime slip when it's cold.
+
+**Why now:** winter is when routines and social contact thin out. AfterHours gives them a two-minute evening ritual. Tap the mic, say how the day went, and Lumi answers out loud with a kind follow-up. Then save it, take a breathing break, or note three good things.
+
+**What it helps them do:** put a heavy day into words without typing, notice patterns on the reflections calendar, and keep small habits going until spring. Lumi's reactions and the confetti make it fun, and a reflection is easy to share by reading it aloud to someone.
+
+### 2. Built on AWS
+Deployed and live on AWS: **Lambda, API Gateway, S3, DynamoDB and Cognito** (all from the Winter Hacks list), plus Bedrock, Transcribe, Polly, CloudFront and CloudWatch. It's one AWS CDK stack, and the live test results are below.
+
+### 3. Design and usability
+- **One obvious action per screen:** a big green button on every onboarding step, and a raised mic in the middle of the bottom bar.
+- **Lumi shows what's happening:** it listens, thinks and talks, and the waveform moves with your real voice.
+- **Every question is skippable;** typing is always an option ("I'd rather write").
+- **Nothing is saved without your OK:** AI summaries are editable before saving.
+- **Accessible:** larger text, higher contrast, calmer motion, captions always on screen, labelled controls.
+- **Fits every screen,** tested at 320, 375, 390, 768, 1366, 1440 and 1920 px wide plus a landscape phone. Phones get the full-screen app. Tablets and laptops get a device frame with a short intro beside it.
+
 ## The problem (winter, honestly framed)
 
 Winter changes how people live. Daylight is short, evenings are long and indoors, plans thin out after the holidays, and the routines that keep people steady (walks, meet-ups, a regular bedtime) are the first to slip. Many people don't need therapy; they need a low-effort way to check in with themselves and keep small, healthy habits going until spring.

@@ -21,12 +21,12 @@ export function Welcome() {
         </button>
       </div>
 
-      <div className="above" style={{ position: 'relative', height: 300, marginTop: 10 }}>
-        <svg viewBox="0 0 120 120" width="120" style={{ position: 'absolute', right: 6, top: 0 }} aria-hidden="true">
+      <div className="hero above">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
           <circle cx="60" cy="60" r="56" fill="#FFF3C4" opacity="0.7" />
           <path d="M78 24a40 40 0 1 0 18 54A34 34 0 0 1 78 24z" fill="#FFE08A" stroke="#E9B73F" strokeWidth="3" />
         </svg>
-        <div style={{ position: 'absolute', left: '50%', bottom: 0, transform: 'translateX(-50%)' }}>
+        <div className="hero-lumi">
           <Mascot state="welcome" size={200} />
         </div>
       </div>
