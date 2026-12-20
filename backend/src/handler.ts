@@ -16,6 +16,12 @@ export const routes: Record<string, Handler> = {
   'POST /reflections/summarize': (u, e) => voice.summarise(u, e),
   'GET /prompt/daily': (u) => voice.dailyPrompt(u),
   'POST /insights/weekly': (u) => voice.weekly(u),
+  'POST /reframe': (u, e) => voice.reframe(u, e),
+  'POST /quests/plan': (u, e) => voice.questPlan(u, e),
+  'GET /quests': (u) => data.listQuests(u),
+  'POST /quests': (u, e) => data.createQuest(u, e),
+  'PUT /quests/{id}': (u, e, p) => data.updateQuest(u, p.id, e),
+  'DELETE /quests/{id}': (u, _e, p) => data.deleteQuest(u, p.id),
 
   'GET /profile': (u) => data.getProfile(u),
   'PUT /profile': (u, e) => data.putProfile(u, e),

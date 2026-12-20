@@ -4,7 +4,7 @@ import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
 import { getItem, putItem, queryPrefix, newId, updateFields, deleteItem, strip } from '../lib/db.js';
 import { HttpError, json, parseBody, type ApiEvent } from '../lib/http.js';
 import { computeProgress, type ActivityItem, type JournalLite } from '../lib/progress.js';
-import { ProfileUpdate, JournalCreate, JournalUpdate, ActivityCreate } from '../schemas.js';
+import { ProfileUpdate, JournalCreate, JournalUpdate, ActivityCreate, QuestCreate, QuestUpdate } from '../schemas.js';
 import { LANGUAGES } from '../lib/languages.js';
 
 export const s3 = new S3Client({});
@@ -168,4 +168,42 @@ export async function progress(userId: string, event: ApiEvent) {
     .slice(0, 10)
     .map(({ id, type, createdAt, durationSec }) => ({ id, type, createdAt, durationSec }));
   return json(200, { ...computeProgress(acts, journal, today), recent });
+}
+
+/* ---------- winter quests ---------- */
+type Quest = { id: string; title: string; goal?: string; steps: { text: string; done: boolean }[]; createdAt: string; completedAt?: string };
+
+export async function listQuests(userId: string) {
+  const items = (await queryPrefix<Quest>(userId, 'QUEST#', { newestFirst: true })).map((q) => strip(q as any));
+  return json(200, { items });
+}
+
+export async function createQuest(userId: string, event: ApiEvent) {
+  const body = parseBody(event, QuestCreate);
+  const id = newId();
+  const item: Quest = { id, ...body, createdAt: new Date().toISOString() };
+  await putItem(userId, `QUEST#${id}`, item);
+  return json(201, { item });
+}
+
+export async function updateQuest(userId: string, id: string, event: ApiEvent) {
+  const { done } = parseBody(event, QuestUpdate);
+  const q = await getItem<Quest>(userId, `QUEST#${id}`);
+  if (!q) throw new HttpError(404, 'Quest not found', 'not_found');
+  const now = new Date().toISOString();
+  const newly = q.steps.filter((s, i) => !s.done && done[i]);
+  const steps = q.steps.map((s, i) => ({ ...s, done: done[i] ?? s.done }));
+  const complete = steps.every((s) => s.done);
+  for (const s of newly) {
+    const aid = newId();
+    await putItem(userId, `ACT#${aid}`, { id: aid, type: 'habit', detail: s.text.slice(0, 500), createdAt: now });
+  }
+  const item = { ...strip(q as any), steps, completedAt: complete ? q.completedAt ?? now : undefined };
+  await putItem(userId, `QUEST#${id}`, item);
+  return json(200, { item });
+}
+
+export async function deleteQuest(userId: string, id: string) {
+  await deleteItem(userId, `QUEST#${id}`);
+  return json(200, { deleted: true });
 }

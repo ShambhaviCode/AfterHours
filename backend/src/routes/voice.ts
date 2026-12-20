@@ -1,9 +1,9 @@
-import { converse, companionSystemPrompt, normaliseHistory, summariseReflection, generateDailyPrompt, fallbackPrompt, weeklyInsight, type Profile } from '../lib/ai.js';
+import { converse, companionSystemPrompt, normaliseHistory, summariseReflection, generateDailyPrompt, fallbackPrompt, weeklyInsight, reframeThought, planQuest, type Profile } from '../lib/ai.js';
 import { transcribePcm, synthesize } from '../lib/speech.js';
 import { screenMessage } from '../lib/safety.js';
 import { getItem, putItem, queryPrefix, newId, updateFields } from '../lib/db.js';
 import { HttpError, parseBody, json, log, type ApiEvent } from '../lib/http.js';
-import { ChatBody, SpeakBody, SummariseBody, TranscribeBody } from '../schemas.js';
+import { ChatBody, SpeakBody, SummariseBody, TranscribeBody, ReframeBody, QuestPlanBody } from '../schemas.js';
 
 type StoredProfile = Profile & { voice?: { style?: 'calm' | 'bright'; rate?: number } };
 
@@ -142,4 +142,18 @@ export async function weekly(userId: string) {
   const insight = await weeklyInsight({ entries, activity }, profile);
   await putItem(userId, 'INSIGHT#weekly', { date: today, insight });
   return json(200, insight);
+}
+
+export async function reframe(userId: string, event: ApiEvent) {
+  const { thought } = parseBody(event, ReframeBody);
+  const safety = screenMessage(thought);
+  if (safety.level === 'support') return json(200, { safety });
+  return json(200, await reframeThought(thought, await loadProfile(userId)));
+}
+
+export async function questPlan(userId: string, event: ApiEvent) {
+  const { goal } = parseBody(event, QuestPlanBody);
+  const safety = screenMessage(goal);
+  if (safety.level === 'support') return json(200, { safety });
+  return json(200, await planQuest(goal, await loadProfile(userId)));
 }

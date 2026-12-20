@@ -7,6 +7,7 @@
 const KEY = 'ah.demo.db';
 
 interface DemoDb {
+  quests?: any[];
   profile: Record<string, any>;
   journal: any[];
   activities: any[];
@@ -37,7 +38,7 @@ export async function demoRequest<T>(method: string, rawPath: string, body: any)
   const [path, query] = rawPath.split('?');
   const segs = path.split('/');
   const pid = segs[2];
-  if ((segs[1] === 'journal' || segs[1] === 'conversations') && pid && pid !== 'audio-upload') segs[2] = '{id}';
+  if ((segs[1] === 'journal' || segs[1] === 'conversations' || segs[1] === 'quests') && pid && pid !== 'audio-upload' && pid !== 'plan') segs[2] = '{id}';
   const route = `${method} ${segs.join('/')}`;
   const now = new Date().toISOString();
   let out: any;
@@ -77,6 +78,38 @@ export async function demoRequest<T>(method: string, rawPath: string, body: any)
     case 'POST /reflections/summarize':
       await sleep(700);
       out = { title: 'A moment for me', summary: 'Sample summary (demo mode). With AWS connected, Amazon Bedrock writes this from your own words for you to review.', mood: 'calm' };
+      break;
+    case 'POST /reframe':
+      await sleep(700);
+      out = { noticed: 'Sample (demo mode): jumping to the worst case', reframe: 'With AWS connected, Amazon Bedrock suggests a kinder, balanced way to see your thought.', evidence: 'What would you tell a friend who thought this?', tinyStep: 'Write down one thing that went okay today.' };
+      break;
+    case 'POST /quests/plan':
+      await sleep(700);
+      out = { title: 'Sample quest (demo mode)', steps: ['Put your shoes by the door tonight', 'Step outside for five minutes tomorrow', 'Walk ten minutes before sunset', 'Invite someone to join you once'] };
+      break;
+    case 'GET /quests':
+      out = { items: [...(db.quests ?? [])].reverse() };
+      break;
+    case 'POST /quests': {
+      const item = { id: id(), ...body, steps: body.steps.map((x: any) => ({ text: x.text, done: false })), createdAt: now };
+      db.quests = [...(db.quests ?? []), item];
+      out = { item };
+      break;
+    }
+    case 'PUT /quests/{id}': {
+      const q = (db.quests ?? []).find((x) => x.id === pid);
+      if (!q) throw Object.assign(new Error('Quest not found'), { status: 404 });
+      q.steps.forEach((st: any, i: number) => {
+        if (!st.done && body.done[i]) db.activities.push({ id: id(), type: 'habit', detail: st.text, createdAt: now });
+        st.done = body.done[i] ?? st.done;
+      });
+      q.completedAt = q.steps.every((x: any) => x.done) ? q.completedAt ?? now : undefined;
+      out = { item: q };
+      break;
+    }
+    case 'DELETE /quests/{id}':
+      db.quests = (db.quests ?? []).filter((x) => x.id !== pid);
+      out = { deleted: true };
       break;
     case 'POST /insights/weekly':
       await sleep(700);

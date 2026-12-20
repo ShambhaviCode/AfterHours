@@ -63,6 +63,10 @@ beforeEach(() => {
   bedrock.on(ConverseCommand).callsFake((i) => {
     lastSystemPrompt = i.system[0].text;
     const asksJson = lastSystemPrompt.includes('Return only JSON');
+    if (lastSystemPrompt.includes('thought records'))
+      return { output: { message: { role: 'assistant', content: [{ text: '{"noticed":"Jumping to the worst case","reframe":"One hard day does not decide everything. I can try again tomorrow.","evidence":"What would I tell a friend?","tinyStep":"Write one thing that went okay."}' }] } } };
+    if (lastSystemPrompt.includes('Winter Quest'))
+      return { output: { message: { role: 'assistant', content: [{ text: '```json\n{"title":"Morning light walks","steps":["Put shoes by the door","Walk 5 minutes after breakfast","Walk 10 minutes twice","Invite a friend once"]}\n```' }] } } };
     if (lastSystemPrompt.includes('weekly look-back'))
       return { output: { message: { role: 'assistant', content: [{ text: '{"headline":"Lighter on walking days","insight":"You showed up four times. Your bright days followed walks.","tinyStep":"Take one short walk before dark."}' }] } } };
     return {
@@ -246,6 +250,30 @@ describe('letters to spring', () => {
   it('validates unlock dates', async () => {
     expect((await call('POST /journal', { title: 'x', kind: 'capsule', unlockAt: new Date().toISOString() })).statusCode).toBe(400);
     expect((await call('POST /journal', { title: 'x', kind: 'text', unlockAt: new Date(Date.now() + 9e8).toISOString() })).statusCode).toBe(400);
+  });
+});
+
+describe('reframe and quests', () => {
+  it('reframes a thought with Bedrock, and routes crisis language to support instead', async () => {
+    const r = body(await call('POST /reframe', { thought: 'I failed my exam so I will fail at everything' }));
+    expect(r.noticed).toContain('worst case');
+    expect(lastSystemPrompt).toContain('never diagnose');
+    const s = body(await call('POST /reframe', { thought: 'I want to end my life' }));
+    expect(s.safety.level).toBe('support');
+  });
+  it('plans, saves, progresses and completes a quest', async () => {
+    const plan = body(await call('POST /quests/plan', { goal: 'get more daylight' }));
+    expect(plan.steps).toHaveLength(4);
+    const created = body(await call('POST /quests', { title: plan.title, goal: 'get more daylight', steps: plan.steps.map((t: string) => ({ text: t })) }));
+    const id = created.item.id;
+    let u = body(await call('PUT /quests/{id}', { done: [true, true, false, false] }, { id }));
+    expect(u.item.completedAt).toBeUndefined();
+    u = body(await call('PUT /quests/{id}', { done: [true, true, true, true] }, { id }));
+    expect(u.item.completedAt).toBeTruthy();
+    expect(body(await call('GET /progress')).totals.habit).toBe(4);
+    expect(body(await call('GET /quests')).items).toHaveLength(1);
+    expect((await call('DELETE /quests/{id}', undefined, { id })).statusCode).toBe(200);
+    expect((await call('PUT /quests/{id}', { done: [true] }, { id })).statusCode).toBe(404);
   });
 });
 

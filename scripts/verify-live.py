@@ -100,6 +100,16 @@ s2, r2 = call(data, "GET /journal")
 letter = next((i for i in r2.get("items", []) if i.get("kind") == "capsule"), {})
 check("Letter to Spring sealed on the server", s == 201 and letter.get("locked") and "secret-spring-words" not in json.dumps(r2))
 
+s, r = call(voice, "POST /reframe", {"thought": "I messed up one presentation so everyone thinks I am useless"})
+check("Bedrock reframed a thought (CBT skill)", s == 200 and r.get("reframe"), f"“{r.get('reframe', '')[:110]}”")
+s, r = call(voice, "POST /quests/plan", {"goal": "get more daylight this winter"})
+steps = r.get("steps") or []
+check("Bedrock planned a Winter Quest", s == 200 and len(steps) >= 3, f"“{r.get('title', '')}” · {len(steps)} steps")
+s, r = call(data, "POST /quests", {"title": r.get("title") or "Quest", "steps": [{"text": t} for t in steps[:4]]})
+qid = (r.get("item") or {}).get("id")
+s, r = call(data, "PUT /quests/{id}", {"done": [True] * min(4, len(steps))}, {"id": qid})
+check("Quest saved and completed in DynamoDB", s == 200 and (r.get("item") or {}).get("completedAt"))
+
 s, r = call(voice, "POST /insights/weekly")
 check("Bedrock weekly insight", s == 200 and r.get("headline") and not r.get("empty"), f"“{r.get('headline', '')}”")
 

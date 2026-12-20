@@ -1,4 +1,4 @@
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { Icon, Option, Page, Sheet, Spinner, Switch, TopBar } from '../components/ui';
@@ -6,6 +6,9 @@ import { api, type Profile } from '../lib/api';
 import { Player } from '../lib/audio';
 import { isDemo } from '../lib/config';
 import { useSession } from '../lib/store';
+import { getSoundPrefs, onSoundChange, setAmbient, setClicks } from '../lib/sound';
+import { readScreen } from '../lib/readAloud';
+import { shareApp } from '../lib/shareCard';
 
 function Group({ title, children }: { title: string; children: ReactNode }) {
   return (
@@ -57,6 +60,8 @@ export function Settings() {
   const [previewing, setPreviewing] = useState(false);
   const a = profile.accessibility ?? {};
   const voice = profile.voice ?? {};
+  const [sound, setSound] = useState(getSoundPrefs());
+  useEffect(() => onSoundChange(() => setSound({ ...getSoundPrefs() })), []);
 
   const save = async (patch: Partial<Profile>, msg = 'Saved') => {
     try {
@@ -123,6 +128,12 @@ export function Settings() {
         </div>
       </Group>
 
+      <Group title="Sound">
+        <Row icon="volume" label="Winter soundscape" value="Soft background music, pauses while you talk" right={<Switch checked={sound.ambient} onChange={setAmbient} label="Winter soundscape" />} tint="var(--lavender-soft)" />
+        <Row icon="sparkle" label="Button sounds" right={<Switch checked={sound.clicks} onChange={setClicks} label="Button sounds" />} tint="var(--lavender-soft)" />
+        <Row icon="ear" label="Read this screen to me" value="Lumi reads any screen aloud (Amazon Polly)" onClick={() => readScreen()} tint="var(--lavender-soft)" />
+      </Group>
+
       <Group title="Accessibility">
         <Row icon="eye" label="Calmer motion" right={<Switch checked={!!a.reducedMotion} onChange={(v) => save({ accessibility: { reducedMotion: v } })} label="Calmer motion" />} />
         <Row icon="search" label="Larger text" right={<Switch checked={!!a.largerText} onChange={(v) => save({ accessibility: { largerText: v } })} label="Larger text" />} />
@@ -138,6 +149,7 @@ export function Settings() {
       <Group title="AfterHours v1.0.0">
         <Row icon="info" label="About Lumi & AI limits" onClick={() => nav('/legal/ai')} />
         <Row icon="flag" label="Terms of use" onClick={() => nav('/legal/terms')} />
+        <Row icon="share" label="Invite a friend" value="Share AfterHours on WhatsApp and more" onClick={() => shareApp()} />
         <Row icon="phone" label="Get urgent support" onClick={() => nav('/legal/support')} />
       </Group>
       <p className="center faint small" style={{ textAlign: 'center', marginTop: 20 }}>

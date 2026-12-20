@@ -69,7 +69,16 @@ export const JournalCreate = z.object({
 export const JournalUpdate = JournalCreate.omit({ kind: true, unlockAt: true }).partial().strict();
 
 export const ActivityCreate = z.object({
-  type: z.enum(['breathing', 'gratitude', 'reflection', 'habit', 'checkin']),
+  type: z.enum(['breathing', 'gratitude', 'reflection', 'habit', 'checkin', 'reframe']),
   durationSec: z.number().int().min(0).max(7200).optional(),
   detail: shortText(500).optional(),
 });
+
+export const ReframeBody = z.object({ thought: z.string().trim().min(3).max(2000) });
+export const QuestPlanBody = z.object({ goal: z.string().trim().min(3).max(500) });
+export const QuestCreate = z.object({
+  title: shortText(80).min(1),
+  goal: shortText(500).optional(),
+  steps: z.array(z.object({ text: shortText(140).min(1), done: z.boolean().default(false) })).min(1).max(8),
+});
+export const QuestUpdate = z.object({ done: z.array(z.boolean()).max(8) }).strict();

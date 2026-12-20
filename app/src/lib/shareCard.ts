@@ -137,23 +137,37 @@ export async function makeCard(c: CardContent): Promise<Blob> {
 }
 
 /** Uses the phone's share sheet when available, otherwise downloads the image. */
-export async function shareCard(c: CardContent, filename = 'afterhours-card.png'): Promise<'shared' | 'downloaded' | 'cancelled'> {
+export interface ShareRequest {
+  blob: Blob;
+  filename: string;
+  text: string;
+}
+
+export function shareText(c: CardContent) {
+  return `${c.title}\n${c.lines.join('\n')}\n\n🌙 Made with AfterHours, a little time for yourself: ${window.location.origin}`;
+}
+
+/** Phones: the native share sheet (WhatsApp, Instagram, Messages…). Elsewhere: our share menu. */
+export async function shareCard(c: CardContent, filename = 'afterhours-card.png'): Promise<'shared' | 'menu' | 'cancelled'> {
   const blob = await makeCard(c);
+  const text = shareText(c);
   const file = new File([blob], filename, { type: 'image/png' });
   const nav = navigator as Navigator & { canShare?: (d: ShareData) => boolean };
   if (nav.share && nav.canShare?.({ files: [file] })) {
     try {
-      await nav.share({ files: [file], title: 'AfterHours', text: 'A little time for myself 🌙' });
+      await nav.share({ files: [file], title: 'AfterHours', text });
       return 'shared';
     } catch (e) {
       if ((e as Error).name === 'AbortError') return 'cancelled';
     }
   }
-  const url = URL.createObjectURL(blob);
-  const a = document.createElement('a');
-  a.href = url;
-  a.download = filename;
-  a.click();
-  setTimeout(() => URL.revokeObjectURL(url), 2000);
-  return 'downloaded';
+  window.dispatchEvent(new CustomEvent<ShareRequest>('ah:share', { detail: { blob, filename, text } }));
+  return 'menu';
+}
+
+export function shareApp() {
+  const text = `I’ve been taking a little time for myself with AfterHours: talk it out with Lumi, keep a private journal, and write a Letter to Spring 💌 ${window.location.origin}`;
+  const nav = navigator as Navigator & { share?: (d: ShareData) => Promise<void> };
+  if (nav.share) return nav.share({ title: 'AfterHours', text }).catch(() => {});
+  window.dispatchEvent(new CustomEvent<ShareRequest>('ah:share', { detail: { blob: new Blob(), filename: '', text } }));
 }

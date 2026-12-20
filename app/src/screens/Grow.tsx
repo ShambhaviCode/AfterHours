@@ -12,6 +12,8 @@ import { useSession } from '../lib/store';
 import { shareCard } from '../lib/shareCard';
 
 const ACTIVITIES = [
+  { to: '/grow/reframe', e: '🌱', t: 'Reframe a thought', d: 'Spot the pattern, find a kinder view (CBT skill)', c: 'tint-lavender' },
+  { to: '/grow/quests', e: '🧭', t: 'Winter Quests', d: 'Lumi turns a goal into small, gentle steps', c: 'tint-mint' },
   { to: '/grow/letter', e: '💌', t: 'Letter to Spring', d: 'A note to future you, sealed until winter ends', c: 'tint-peach' },
   { to: '/grow/breathe', e: '🌬️', t: 'Breathing break', d: '1–5 minutes of slow, guided breaths', c: 'tint-powder' },
   { to: '/grow/gratitude', e: '💛', t: 'Gratitude moment', d: 'Three good things, big or tiny', c: 'tint-butter' },
@@ -242,7 +244,7 @@ export function Gratitude() {
         <h1 className="display d-lg">Your heart says thank you.</h1>
         <div className="spacer" />
         <div className="stack" style={{ width: '100%' }}>
-          <button className="btn lavender block" onClick={() => shareCard({ eyebrow: 'Three good things', title: 'Small joys this winter', lines: filled.map((g) => `• ${g.trim()}`), theme: 'butter' }, 'afterhours-good-things.png').then((r) => r === 'downloaded' && toast('Card saved to your downloads'))}>
+          <button className="btn lavender block" onClick={() => shareCard({ eyebrow: 'Three good things', title: 'Small joys this winter', lines: filled.map((g) => `• ${g.trim()}`), theme: 'butter' }, 'afterhours-good-things.png')}>
             Share my good things
           </button>
           <button className="btn butter block" onClick={() => nav('/home')}>

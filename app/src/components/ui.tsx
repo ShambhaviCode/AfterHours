@@ -41,6 +41,9 @@ const paths: Record<string, ReactNode> = {
   phone: <path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z" />,
   calendar: <path d="M4 6h16v14H4zM4 10h16M9 3v5M15 3v5" />,
   download: <path d="M12 4v11M7 10l5 5 5-5M5 20h14" />,
+  mute: <path d="M4 10v4h4l5 4V6L8 10zM17 9l5 6M22 9l-5 6" />,
+  ear: <path d="M7 9a5 5 0 0 1 10 0c0 3-3 4-3 7a3 3 0 0 1-5.5 1.6M9.5 9.5a2.5 2.5 0 0 1 5 0" />,
+  share: <path d="M12 3v12M7 8l5-5 5 5M5 13v7h14v-7" />,
 };
 
 export function Icon({ name, size = 24, stroke = 2.4, fill = false }: { name: keyof typeof paths | string; size?: number; stroke?: number; fill?: boolean }) {

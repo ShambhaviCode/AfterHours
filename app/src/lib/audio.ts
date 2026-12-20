@@ -4,6 +4,8 @@
  * - An AnalyserNode exposes live input level for the waveform and mascot.
  * - Output: 16 kHz mono PCM16 (for Amazon Transcribe streaming) and an optional WAV blob.
  */
+import { duck } from './sound';
+
 export const TARGET_RATE = 16000;
 export const MAX_SECONDS = 90;
 
@@ -138,6 +140,7 @@ export class Recorder {
     this.chunks = [];
     this.length = 0;
     this.startedAt = performance.now();
+    duck(true);
     this.timer = window.setTimeout(() => this.onAutoStop?.(), MAX_SECONDS * 1000);
   }
 
@@ -178,6 +181,7 @@ export class Recorder {
   }
 
   private release() {
+    if (this.stream) duck(false);
     this.node?.port.close();
     this.node?.disconnect();
     this.source?.disconnect();
@@ -226,10 +230,17 @@ export class Player {
       this.onEnd?.();
       this.cleanup();
     };
+    duck(true);
+    this.ducking = true;
     a.onpause = () => {
       if (!a.ended) this.onPause?.();
     };
-    await a.play();
+    try {
+      await a.play();
+    } catch (e) {
+      this.cleanup();
+      throw e;
+    }
   }
 
   pause() {
@@ -257,7 +268,10 @@ export class Player {
     return Math.min(1, Math.sqrt(sum / buf.length) * 5);
   }
 
+  private ducking = false;
   private cleanup() {
+    if (this.ducking) duck(false);
+    this.ducking = false;
     this.ctx?.close().catch(() => {});
     if (this.url) URL.revokeObjectURL(this.url);
     this.audio = undefined;

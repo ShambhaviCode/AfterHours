@@ -5,6 +5,7 @@ import { SessionProvider, useSession } from './lib/store';
 import { isDemo } from './lib/config';
 import { BottomNav } from './components/ui';
 import { Mascot } from './components/Mascot';
+import { ShareMenu, SoundDock, useGlobalSounds } from './components/Extras';
 import { Welcome, Meet } from './screens/onboarding/Intro';
 import { AuthScreen } from './screens/onboarding/Auth';
 import { FirstTalk, Celebrate, Personalize, Commit, Ready, ONBOARDING_PATHS } from './screens/onboarding/Flow';
@@ -13,6 +14,7 @@ import { Talk } from './screens/Talk';
 import { JournalList, JournalNew, JournalEntryScreen } from './screens/Journal';
 import { GrowHub, Breathe, Gratitude, Reflect, Habits, Letter } from './screens/Grow';
 import { Me } from './screens/Me';
+import { Reframe, Quests } from './screens/Tools';
 import { Settings, Legal } from './screens/Settings';
 
 function Splash() {
@@ -56,7 +58,8 @@ function PublicOnly({ children }: { children: ReactNode }) {
 
 function AnimatedRoutes() {
   const location = useLocation();
-  const { toastMsg, profile } = useSession();
+  const { toastMsg, profile, user } = useSession();
+  useGlobalSounds();
   // Keep /talk and /talk/:id as one mounted screen so a live voice session isn't interrupted.
   const key = location.pathname.startsWith('/talk') ? '/talk' : location.pathname;
   useEffect(() => {
@@ -89,12 +92,16 @@ function AnimatedRoutes() {
           <Route path="/grow/reflect" element={<RequireAuth><Reflect /></RequireAuth>} />
           <Route path="/grow/habits" element={<RequireAuth><Habits /></RequireAuth>} />
           <Route path="/grow/letter" element={<RequireAuth><Letter /></RequireAuth>} />
+          <Route path="/grow/reframe" element={<RequireAuth><Reframe /></RequireAuth>} />
+          <Route path="/grow/quests" element={<RequireAuth><Quests /></RequireAuth>} />
           <Route path="/me" element={<RequireAuth nav><Me /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="/legal/:doc" element={<Legal />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
+      {user && <SoundDock />}
+      <ShareMenu />
       {toastMsg && (
         <div className="toast" role="status">
           {toastMsg}

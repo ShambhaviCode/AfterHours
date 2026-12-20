@@ -161,3 +161,45 @@ export async function weeklyInsight(input: WeeklyInput, profile: Profile): Promi
     return { headline: 'Your week', insight: raw.slice(0, 600), tinyStep: '' };
   }
 }
+
+function parseJson<T>(raw: string, fallback: T): T {
+  const m = raw.match(/\{[\s\S]*\}/);
+  try {
+    return JSON.parse(m ? m[0] : raw) as T;
+  } catch {
+    return fallback;
+  }
+}
+
+/** CBT-informed self-help reframe. Plain words, no diagnosis, no clinical labels. */
+export async function reframeThought(thought: string, profile: Profile) {
+  const lang = languageOf(profile.language);
+  const system = [
+    'You help people practise a simple, evidence-informed self-help skill: noticing an unhelpful thought and finding a kinder, more balanced way to see it (as in CBT thought records).',
+    `Write in ${lang.name}, warm and plain. You are not a therapist; never diagnose, never name conditions, never mention medication.`,
+    ageBandOf(profile.ageRange) !== 'adult' ? 'The person may be a teenager: keep it age-appropriate.' : '',
+    'Return only JSON: {"noticed": string (1 sentence naming the thinking pattern in everyday words, e.g. "jumping to the worst case"), "reframe": string (2 sentences, a balanced alternative thought in first person), "evidence": string (1 sentence: a question to test the thought), "tinyStep": string (1 doable action today)}',
+  ].filter(Boolean).join('\n');
+  const raw = await converse(system, [{ role: 'user', content: [{ text: thought.slice(0, 2000) }] }], 350, 0.5);
+  const j = parseJson<Record<string, string>>(raw, {});
+  return {
+    noticed: String(j.noticed ?? '').slice(0, 300),
+    reframe: String(j.reframe ?? raw).slice(0, 600),
+    evidence: String(j.evidence ?? '').slice(0, 300),
+    tinyStep: String(j.tinyStep ?? '').slice(0, 300),
+  };
+}
+
+/** Breaks a personal goal into a few small, kind steps for a "Winter Quest". */
+export async function planQuest(goal: string, profile: Profile) {
+  const lang = languageOf(profile.language);
+  const system = [
+    'You turn a personal goal into a gentle "Winter Quest" for the AfterHours wellbeing app.',
+    `Write in ${lang.name}. Steps must be small, specific, safe and doable in under 20 minutes each, ordered from easiest. No medical, diet or extreme-exercise advice.`,
+    'Return only JSON: {"title": string (max 6 words, friendly), "steps": [4 or 5 strings, each max 14 words]}',
+  ].join('\n');
+  const raw = await converse(system, [{ role: 'user', content: [{ text: goal.slice(0, 500) }] }], 300, 0.6);
+  const j = parseJson<{ title?: string; steps?: unknown[] }>(raw, {});
+  const steps = (Array.isArray(j.steps) ? j.steps : []).map((x) => String(x).slice(0, 140)).filter(Boolean).slice(0, 6);
+  return { title: String(j.title ?? goal).slice(0, 80), steps: steps.length ? steps : ['Write down why this goal matters to you', 'Do the smallest first step for five minutes', 'Tell someone you trust about it'] };
+}

@@ -500,7 +500,7 @@ export function JournalEntryScreen() {
               shareCard(
                 { eyebrow: new Date(entry.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' }), title: entry.title, lines: [entry.summary || entry.body.slice(0, 320)], theme: entry.mood === 'calm' ? 'mint' : entry.mood === 'bright' ? 'butter' : 'lavender' },
                 'afterhours-reflection.png',
-              ).then((r) => r === 'downloaded' && toast('Card saved to your downloads'))
+              )
             }
           >
             <Icon name="sparkle" size={20} /> Share as a card

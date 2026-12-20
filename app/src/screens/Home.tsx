@@ -4,6 +4,7 @@ import { Mascot } from '../components/Mascot';
 import { Icon, Page, Particles } from '../components/ui';
 import { api, ApiError, type JournalEntry, type Progress } from '../lib/api';
 import { shareCard } from '../lib/shareCard';
+import { AffirmationCard } from './Tools';
 import { MOODS, greeting, useSession } from '../lib/store';
 
 const CHECKIN_KEY = 'ah.checkin';
@@ -77,6 +78,8 @@ export function Home() {
         </div>
       </section>
 
+      <AffirmationCard />
+
       {/* Prompt */}
       <section className="card tint-lavender above stack" style={{ marginTop: 18, ['--gap' as string]: '12px' }}>
         <span className="chip" style={{ alignSelf: 'flex-start', background: 'var(--butter)', borderColor: 'var(--butter-deep)', color: 'var(--ink)' }}>
@@ -105,7 +108,7 @@ export function Home() {
             <p style={{ margin: 0 }}>{week.insight}</p>
             {week.tinyStep && <p className="small" style={{ margin: 0, fontWeight: 700 }}>🌱 Tiny step: {week.tinyStep}</p>}
             {!week.empty && (
-              <button className="btn ghost sm" onClick={() => shareCard({ eyebrow: 'My week, gently noticed', title: week.headline, lines: [week.insight, week.tinyStep ? `Tiny step: ${week.tinyStep}` : ''].filter(Boolean), theme: 'butter' }, 'afterhours-week.png').then((r) => r === 'downloaded' && toast('Card saved to your downloads'))}>
+              <button className="btn ghost sm" onClick={() => shareCard({ eyebrow: 'My week, gently noticed', title: week.headline, lines: [week.insight, week.tinyStep ? `Tiny step: ${week.tinyStep}` : ''].filter(Boolean), theme: 'butter' }, 'afterhours-week.png')}>
                 Share as a card
               </button>
             )}
@@ -163,6 +166,8 @@ export function Home() {
       <div className="row above" style={{ marginTop: 12, overflowX: 'auto', paddingBottom: 8, ['--gap' as string]: '10px', marginInline: -22, paddingInline: 22 }}>
         {[
           { to: '/grow/breathe', e: '🌬️', l: 'Breathe', c: 'tint-powder' },
+          { to: '/grow/reframe', e: '💭', l: 'Reframe', c: 'tint-lavender' },
+          { to: '/grow/quests', e: '🧭', l: 'Quests', c: 'tint-mint' },
           { to: '/grow/gratitude', e: '💛', l: 'Gratitude', c: 'tint-butter' },
           { to: '/grow/reflect', e: '🪞', l: 'Reflect', c: 'tint-lavender' },
           { to: '/grow/habits', e: '🌱', l: 'Habits', c: 'tint-mint' },

@@ -80,6 +80,22 @@ export interface Progress {
   recent: { id: string; type: string; createdAt: string; durationSec?: number }[];
 }
 
+export interface Quest {
+  id: string;
+  title: string;
+  goal?: string;
+  steps: { text: string; done: boolean }[];
+  createdAt: string;
+  completedAt?: string;
+}
+export interface Reframe {
+  noticed: string;
+  reframe: string;
+  evidence: string;
+  tinyStep: string;
+  safety?: { level: 'support'; resources: SupportResource[] };
+}
+
 export interface Conversation {
   id: string;
   title: string;
@@ -126,6 +142,12 @@ export const api = {
     request<ChatResponse>('POST', '/chat', { message, ...opts }),
   speak: (text: string) => request<{ audio: { mime: string; base64: string } }>('POST', '/speak', { text }),
   summarise: (input: { conversationId?: string; text?: string }) => request<{ title: string; summary: string; mood: Mood }>('POST', '/reflections/summarize', input),
+  reframe: (thought: string) => request<Reframe>('POST', '/reframe', { thought }),
+  planQuest: (goal: string) => request<{ title: string; steps: string[]; safety?: Reframe['safety'] }>('POST', '/quests/plan', { goal }),
+  quests: () => request<{ items: Quest[] }>('GET', '/quests'),
+  createQuest: (q: { title: string; goal?: string; steps: { text: string }[] }) => request<{ item: Quest }>('POST', '/quests', q),
+  updateQuest: (id: string, done: boolean[]) => request<{ item: Quest }>('PUT', `/quests/${id}`, { done }),
+  deleteQuest: (id: string) => request<{ deleted: boolean }>('DELETE', `/quests/${id}`),
   weeklyInsight: () => request<{ headline: string; insight: string; tinyStep: string; empty?: boolean }>('POST', '/insights/weekly'),
   dailyPrompt: () => request<{ date: string; prompt: string; source: string }>('GET', '/prompt/daily'),
   conversations: () => request<{ items: Conversation[] }>('GET', '/conversations'),
@@ -137,7 +159,7 @@ export const api = {
   deleteJournal: (id: string) => request<{ deleted: boolean }>('DELETE', `/journal/${id}`),
   journalAudio: (id: string) => request<{ url: string }>('GET', `/journal/${id}/audio`),
   audioUploadTarget: () => request<{ key: string; url: string; fields: Record<string, string> }>('POST', '/journal/audio-upload'),
-  activity: (type: 'breathing' | 'gratitude' | 'reflection' | 'habit' | 'checkin', extra: { durationSec?: number; detail?: string } = {}) =>
+  activity: (type: 'breathing' | 'gratitude' | 'reflection' | 'habit' | 'checkin' | 'reframe', extra: { durationSec?: number; detail?: string } = {}) =>
     request<{ item: unknown }>('POST', '/activities', { type, ...extra }),
   progress: () => request<Progress>('GET', `/progress?today=${today()}`),
   deleteData: () => request<{ deleted: unknown }>('DELETE', '/data'),
