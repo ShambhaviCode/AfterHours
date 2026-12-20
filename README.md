@@ -1,6 +1,10 @@
 # AfterHours
 A little time for yourself.
 
+**Live:** https://d7fglr22qxdx7.cloudfront.net · **Winter Hacks write-up:** [docs/SUBMISSION.md](docs/SUBMISSION.md)
+
+![AfterHours screens](docs/screens.jpg)
+
 AfterHours is a voice-first wellbeing companion. You tap the mic and talk to **Lumi**, an original AI companion. Your speech is transcribed by **Amazon Transcribe**, Lumi replies through **Amazon Bedrock**, and the reply is spoken aloud by **Amazon Polly**. You can save the moment as a private journal reflection, and gentle activities (breathing, gratitude, self-reflection, tiny habits) track progress without streak pressure.
 
 > AfterHours is not a therapy replacement, medical application or diagnostic tool.
@@ -79,6 +83,8 @@ Add `https://<OAuthDomain>/oauth2/idpresponse` as an authorised redirect URI in 
 No AWS credentials ever reach the browser. The app only holds the Cognito ID token for the signed-in user.
 
 ## Scripts
+
+Verify a live deployment end to end (run in CloudShell): `python3 scripts/verify-live.py`
 
 ```bash
 npm test          # backend API tests (Vitest + aws-sdk-client-mock) and audio-encoding tests
