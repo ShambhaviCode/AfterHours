@@ -5,7 +5,7 @@ import { SessionProvider, useSession } from './lib/store';
 import { isDemo } from './lib/config';
 import { BottomNav } from './components/ui';
 import { Mascot } from './components/Mascot';
-import { ShareMenu, SoundDock, useGlobalSounds } from './components/Extras';
+import { ShareMenu, useGlobalSounds } from './components/Extras';
 import { Welcome, Meet } from './screens/onboarding/Intro';
 import { AuthScreen } from './screens/onboarding/Auth';
 import { FirstTalk, Celebrate, Personalize, Commit, Ready, ONBOARDING_PATHS } from './screens/onboarding/Flow';
@@ -60,7 +60,7 @@ function PublicOnly({ children }: { children: ReactNode }) {
 
 function AnimatedRoutes() {
   const location = useLocation();
-  const { toastMsg, profile, user } = useSession();
+  const { toastMsg, profile } = useSession();
   useGlobalSounds();
   // Keep /talk and /talk/:id as one mounted screen so a live voice session isn't interrupted.
   const key = location.pathname.startsWith('/talk') ? '/talk' : location.pathname;
@@ -106,7 +106,6 @@ function AnimatedRoutes() {
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </AnimatePresence>
-      {user && <SoundDock />}
       <ShareMenu />
       {toastMsg && (
         <div className="toast" role="status">

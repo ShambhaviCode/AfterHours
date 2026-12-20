@@ -1,3 +1,4 @@
+import { SoundMenu } from './Extras';
 import { useEffect, useMemo, useRef, type ReactNode } from 'react';
 import { NavLink, useNavigate } from 'react-router-dom';
 import { AnimatePresence, motion } from 'framer-motion';
@@ -67,7 +68,7 @@ export function TopBar({ title, onBack, right }: { title?: ReactNode; onBack?: (
         <span style={{ width: 52 }} />
       )}
       <div className="title">{title}</div>
-      {right ?? <span style={{ width: 52 }} />}
+      {right ?? <SoundMenu />}
     </div>
   );
 }

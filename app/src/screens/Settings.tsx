@@ -31,7 +31,7 @@ function Row({ icon, label, value, onClick, right, danger, tint = 'var(--mint-so
       </span>
       <span className="grow" style={{ textAlign: 'left' }}>
         <span style={{ display: 'block', fontWeight: 700, fontSize: '1.05rem', color: danger ? 'var(--coral-deep)' : undefined }}>{label}</span>
-        {value && <span className="small muted">{value}</span>}
+        {value && <span className="small muted wrap-any" style={{ display: 'block' }}>{value}</span>}
       </span>
       {right ?? (onClick && <Icon name="chev" size={20} />)}
     </>
@@ -119,7 +119,7 @@ export function Settings() {
           <label htmlFor="rate" style={{ fontWeight: 700 }}>
             Speaking speed · {voice.rate ?? 100}%
           </label>
-          <input id="rate" type="range" min={70} max={130} step={5} defaultValue={voice.rate ?? 100} onChange={(e) => save({ voice: { rate: Number(e.target.value) } }, 'Speed updated')} style={{ width: '100%', accentColor: 'var(--lavender-deep)' }} />
+          <input id="rate" type="range" min={70} max={130} step={5} defaultValue={voice.rate ?? 100} onChange={(e) => save({ voice: { rate: Number(e.target.value) } }, 'Speed updated')} style={{ width: '100%', minHeight: 44, accentColor: 'var(--lavender-deep)' }} />
         </div>
         <div style={{ padding: '12px 0' }}>
           <button className="btn lavender sm block" onClick={preview} disabled={previewing || isDemo()}>

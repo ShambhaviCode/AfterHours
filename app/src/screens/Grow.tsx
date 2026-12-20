@@ -1,3 +1,4 @@
+import { SoundMenu } from '../components/Extras';
 import { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
@@ -32,7 +33,10 @@ export function GrowHub() {
   const achieved = p?.milestones.filter((m) => m.achieved).length ?? 0;
   return (
     <Page nav className="sky-mint">
-      <h1 className="display d-lg">Grow</h1>
+      <div className="row between">
+        <h1 className="display d-lg">Grow</h1>
+        <SoundMenu />
+      </div>
       <p className="lede" style={{ marginTop: 6 }}>
         Little resets for everyday life. Pick whatever feels right.
       </p>
@@ -322,7 +326,7 @@ export function Reflect() {
       <div className="card tint-lavender stack" style={{ ['--gap' as string]: '12px' }}>
         <span className="eyebrow">Question {i + 1} of {REFLECT.length}</span>
         <p className="display d-md" style={{ margin: 0 }}>{REFLECT[i]}</p>
-        <button className="link-btn" style={{ alignSelf: 'flex-start', padding: 0 }} onClick={() => setI((i + 1) % REFLECT.length)}>
+        <button className="link-btn" style={{ alignSelf: 'flex-start', paddingInline: 0 }} onClick={() => setI((i + 1) % REFLECT.length)}>
           Try a different question
         </button>
       </div>

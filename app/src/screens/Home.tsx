@@ -1,3 +1,4 @@
+import { SoundMenu } from '../components/Extras';
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
@@ -56,9 +57,12 @@ export function Home() {
           </div>
           <h1 className="display d-lg">{profile.name || 'friend'}</h1>
         </div>
-        <button className="icon-btn" onClick={() => nav('/settings')} aria-label="Settings">
-          <Icon name="gear" />
-        </button>
+        <div className="row header-actions">
+          <SoundMenu />
+          <button className="icon-btn" onClick={() => nav('/settings')} aria-label="Settings">
+            <Icon name="gear" />
+          </button>
+        </div>
       </header>
 
       {/* Today card */}
@@ -124,7 +128,7 @@ export function Home() {
       <h2 className="display d-sm above" style={{ marginTop: 26 }}>
         Quick resets
       </h2>
-      <div className="row above" style={{ marginTop: 12, overflowX: 'auto', paddingBottom: 8, ['--gap' as string]: '10px', marginInline: -22, paddingInline: 22 }}>
+      <div className="row above bleed-x" style={{ marginTop: 12, paddingBottom: 8, ['--gap' as string]: '10px' }}>
         {[
           { to: '/grow/breathe', e: '🌬️', l: 'Breathe', c: 'tint-powder' },
           { to: '/grow/reframe', e: '💭', l: 'Reframe', c: 'tint-lavender' },

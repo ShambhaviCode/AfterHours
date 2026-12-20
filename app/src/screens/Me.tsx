@@ -1,3 +1,4 @@
+import { SoundMenu } from '../components/Extras';
 import { useEffect, useMemo, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
@@ -56,18 +57,21 @@ export function Me() {
     <Page nav className="sky-dusk">
       <div className="row between">
         <h1 className="display d-lg">Me</h1>
-        <button className="icon-btn" onClick={() => nav('/settings')} aria-label="Settings">
-          <Icon name="gear" />
-        </button>
+        <div className="row header-actions">
+          <SoundMenu />
+          <button className="icon-btn" onClick={() => nav('/settings')} aria-label="Settings">
+            <Icon name="gear" />
+          </button>
+        </div>
       </div>
 
       <div className="card tint-butter row" style={{ marginTop: 14 }}>
         <Mascot state="idle" size={70} />
         <div className="grow">
-          <strong className="display d-sm" style={{ display: 'block' }}>
+          <strong className="display d-sm wrap-any" style={{ display: 'block' }}>
             {profile.name || 'Friend'}
           </strong>
-          <span className="small muted">{user?.email}</span>
+          <span className="small muted wrap-any" style={{ display: 'block' }}>{user?.email}</span>
           {!!profile.intentions?.length && <div className="small" style={{ marginTop: 4, fontWeight: 700 }}>🌱 {profile.intentions[0]}</div>}
         </div>
       </div>

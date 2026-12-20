@@ -1,3 +1,4 @@
+import { SoundMenu } from '../components/Extras';
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
@@ -92,9 +93,12 @@ export function JournalList() {
     <Page nav className="sky-lavender">
       <div className="row between">
         <h1 className="display d-lg">Journal</h1>
-        <button className="btn green sm" onClick={() => nav('/journal/new')}>
-          <Icon name="plus" size={20} /> New
-        </button>
+        <div className="row header-actions">
+          <SoundMenu />
+          <button className="btn green sm" onClick={() => nav('/journal/new')}>
+            <Icon name="plus" size={20} /> New
+          </button>
+        </div>
       </div>
       <div style={{ position: 'relative', marginTop: 14 }}>
         <span style={{ position: 'absolute', left: 14, top: 14, color: 'var(--ink-3)' }}>
@@ -105,14 +109,14 @@ export function JournalList() {
         </label>
         <input id="jsearch" className="input" style={{ paddingLeft: 46, background: '#fff' }} placeholder="Search your reflections" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
-      <div className="row" style={{ overflowX: 'auto', marginTop: 12, paddingBottom: 6, ['--gap' as string]: '8px', marginInline: -22, paddingInline: 22 }}>
+      <div className="row bleed-x" style={{ marginTop: 12, paddingBottom: 6, ['--gap' as string]: '8px' }}>
         {['all', 'text', 'voice', 'conversation', 'gratitude', 'capsule'].map((k) => (
           <button key={k} className="pill-btn" style={{ whiteSpace: 'nowrap' }} aria-pressed={kind === k} onClick={() => setFilter('kind', k)}>
             {k === 'all' ? 'All' : KIND_LABEL[k]}
           </button>
         ))}
       </div>
-      <div className="row" style={{ overflowX: 'auto', marginTop: 6, paddingBottom: 6, ['--gap' as string]: '8px', marginInline: -22, paddingInline: 22 }}>
+      <div className="row bleed-x" style={{ marginTop: 6, paddingBottom: 6, ['--gap' as string]: '8px' }}>
         <button className="pill-btn" aria-pressed={mood === 'all'} onClick={() => setFilter('mood', 'all')}>
           Any mood
         </button>

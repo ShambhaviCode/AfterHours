@@ -44,6 +44,8 @@
   --nav-h: 84px;
   --safe-b: env(safe-area-inset-bottom, 0px);
   --safe-t: env(safe-area-inset-top, 0px);
+  --safe-r: env(safe-area-inset-right, 0px);
+  --safe-l: env(safe-area-inset-left, 0px);
   color-scheme: light;
 }
 
@@ -238,9 +240,33 @@ a {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  padding: calc(18px + var(--safe-t)) 22px calc(24px + var(--safe-b));
+  --pad-x: 22px;
+  padding: calc(18px + var(--safe-t)) calc(var(--pad-x) + var(--safe-r)) calc(24px + var(--safe-b)) calc(var(--pad-x) + var(--safe-l));
   position: relative;
   overflow-x: hidden;
+}
+/* Edge-to-edge horizontal scrollers that line up with the page padding at every width. */
+.bleed-x {
+  margin-inline: calc(-1 * var(--pad-x));
+  padding-inline: var(--pad-x);
+  overflow-x: auto;
+  scroll-snap-type: x proximity;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+}
+.bleed-x::-webkit-scrollbar {
+  display: none;
+}
+.bleed-x > * {
+  scroll-snap-align: start;
+  flex: none;
+}
+/* Long names and emails wrap instead of pushing out of their card. */
+.grow {
+  min-width: 0;
+}
+.wrap-any {
+  overflow-wrap: anywhere;
 }
 @media (min-width: 700px) and (min-height: 560px) {
   .screen {
@@ -249,8 +275,7 @@ a {
 }
 @media (max-width: 360px) {
   .screen {
-    padding-left: 16px;
-    padding-right: 16px;
+    --pad-x: 16px;
   }
   .btn {
     font-size: 1.08rem;
@@ -403,6 +428,7 @@ a {
   background: none;
   border: 0;
   padding: 8px;
+  min-height: 44px;
   font-family: var(--font-display);
   font-weight: 600;
   color: var(--ink-2);
@@ -630,6 +656,8 @@ a {
 .checkbox {
   display: flex;
   gap: 12px;
+  min-height: 44px;
+  padding-block: 6px;
   align-items: flex-start;
   font-weight: 600;
   cursor: pointer;
@@ -794,7 +822,7 @@ a {
   padding: 6px 0;
 }
 .nav-item .nav-ico {
-  width: min(58px, 100%);
+  width: min(58px, 92%);
   height: 34px;
   border-radius: var(--pill);
   display: grid;
@@ -1267,48 +1295,87 @@ html.reduce-motion *::after {
   }
 }
 
-/* Sound & read-aloud dock */
-.sound-dock {
-  position: fixed;
-  right: 0;
-  top: 58%;
-  z-index: 35;
-  opacity: 0.92;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 6px 4px 6px 6px;
-  background: rgba(255, 255, 255, 0.82);
-  backdrop-filter: blur(6px);
-  border: 2px solid var(--line);
-  border-right: 0;
-  border-radius: 18px 0 0 18px;
-  box-shadow: var(--shadow-soft);
+/* Sound & read-aloud menu (lives in headers, never floats over content) */
+.header-actions {
+  --gap: 10px;
+  flex: none;
 }
-@media (min-width: 521px) and (max-width: 699px), (min-width: 521px) and (max-height: 559px) {
-  .sound-dock {
-    right: calc(50% - 260px);
-  }
+.sound-menu {
+  position: relative;
+  flex: none;
 }
-.dock-btn {
-  width: 34px;
-  height: 34px;
-  border-radius: 12px;
-  border: 0;
-  background: var(--ivory-2);
-  display: grid;
-  place-items: center;
-  color: var(--ink);
-}
-.dock-btn[aria-pressed='true'] {
-  background: var(--butter);
-}
-.dock-btn.on {
+.sound-btn.on {
   background: var(--lavender);
   animation: pulse-soft 1.4s ease-in-out infinite;
+}
+.sound-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  z-index: 40;
+  width: min(260px, calc(100vw - 32px));
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  animation: pop-in 0.18s var(--ease-bounce);
+}
+.sound-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--ink);
+  text-align: left;
+}
+.sound-item:hover,
+.sound-item:focus-visible {
+  background: var(--ivory-2);
+}
+.mini-switch {
+  width: 40px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--line);
+  position: relative;
+  flex: none;
+  transition: background 0.2s;
+}
+.mini-switch::after {
+  content: '';
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  transition: transform 0.2s;
+}
+.mini-switch.on {
+  background: var(--botanical);
+}
+.mini-switch.on::after {
+  transform: translateX(16px);
+}
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.96);
+  }
 }
 @keyframes pulse-soft {
   50% {
     transform: scale(1.08);
   }
+}
+/* When the sound button sits beside another header action, open the menu toward the page edge. */
+.header-actions .sound-menu:not(:last-child) .sound-pop {
+  right: -62px;
 }

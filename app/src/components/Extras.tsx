@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Icon, Sheet } from './ui';
 import { click, getSoundPrefs, onSoundChange, setAmbient, unlockAudio } from '../lib/sound';
 import { onReadAloud, readScreen, stopReading } from '../lib/readAloud';
@@ -22,29 +22,78 @@ export function useGlobalSounds() {
   }, []);
 }
 
-/** Small floating dock: soundscape on/off and "read this screen to me". */
-export function SoundDock() {
+/** Header sound button: soundscape on/off and "read this screen to me" in a small menu.
+ *  Lives in each screen's header so it never floats over content on any screen size. */
+export function SoundMenu() {
   const [prefs, setPrefs] = useState(getSoundPrefs());
   const [reading, setReading] = useState(false);
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
   const loc = useLocation();
   useEffect(() => onSoundChange(() => setPrefs({ ...getSoundPrefs() })), []);
   useEffect(() => onReadAloud(setReading), []);
-  useEffect(() => stopReading, [loc.pathname]);
-  if (loc.pathname.startsWith('/talk') || loc.pathname.startsWith('/onboarding/talk')) return null; // keep voice screens clear
+  useEffect(() => {
+    setOpen(false);
+    return () => stopReading();
+  }, [loc.pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const away = (e: PointerEvent) => {
+      if (!ref.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const esc = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false);
+    };
+    document.addEventListener('pointerdown', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('pointerdown', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+  if (reading)
+    return (
+      <button className="icon-btn sound-btn on" onClick={() => stopReading()} aria-label="Stop reading" title="Stop reading">
+        <Icon name="stop" size={22} />
+      </button>
+    );
   return (
-    <div className="sound-dock" role="group" aria-label="Sound and reading">
+    <div className="sound-menu" ref={ref}>
       <button
-        className="dock-btn"
-        onClick={() => setAmbient(!prefs.ambient)}
-        aria-pressed={prefs.ambient}
-        aria-label={prefs.ambient ? 'Turn background sound off' : 'Turn background sound on'}
-        title="Winter soundscape"
+        className="icon-btn sound-btn"
+        onClick={() => setOpen(!open)}
+        aria-haspopup="menu"
+        aria-expanded={open}
+        aria-label="Sound and read aloud"
+        title="Sound and read aloud"
       >
-        <Icon name={prefs.ambient ? 'volume' : 'mute'} size={20} />
+        <Icon name={prefs.ambient ? 'volume' : 'mute'} size={22} />
       </button>
-      <button className={`dock-btn ${reading ? 'on' : ''}`} onClick={() => readScreen()} aria-pressed={reading} aria-label={reading ? 'Stop reading' : 'Read this screen to me'} title="Read this screen to me">
-        <Icon name={reading ? 'stop' : 'ear'} size={20} />
-      </button>
+      {open && (
+        <div className="sound-pop card" role="menu">
+          <button
+            role="menuitemcheckbox"
+            aria-checked={prefs.ambient}
+            className="sound-item"
+            onClick={() => setAmbient(!prefs.ambient)}
+          >
+            <Icon name={prefs.ambient ? 'volume' : 'mute'} size={20} />
+            <span className="grow">Winter soundscape</span>
+            <span className={`mini-switch ${prefs.ambient ? 'on' : ''}`} aria-hidden="true" />
+          </button>
+          <button
+            role="menuitem"
+            className="sound-item"
+            onClick={() => {
+              setOpen(false);
+              readScreen();
+            }}
+          >
+            <Icon name="ear" size={20} />
+            <span className="grow">Read this screen to me</span>
+          </button>
+        </div>
+      )}
     </div>
   );
 }
