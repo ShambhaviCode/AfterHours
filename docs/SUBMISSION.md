@@ -40,6 +40,8 @@ Typing a journal entry at 10 pm when you're tired is a real barrier. Speaking is
 - **Keep what matters.** Turn any conversation into a private journal reflection. Bedrock drafts the summary; you edit and approve it before anything is saved.
 - **Tiny resets for long evenings.** Guided breathing, three good things, one reflection question, and tiny habits ("step outside for five minutes", "message someone you care about"). Progress celebrates showing up, never streaks or scores.
 - **See your season.** A reflections calendar and mood distribution show how your weeks have felt.
+- **Your week, gently noticed.** One tap and Bedrock looks over the last 7 days of reflections, moods and activities. It spots one kind pattern and suggests one tiny step, with no diagnosis and no scores.
+- **Shareable cards.** Turn a reflection, your three good things or your weekly insight into a pastel Lumi card sized for Instagram and WhatsApp. It opens the phone's share sheet, and only the title and summary go on the card.
 - **Useful all year.** Winter is where the need is sharpest, but nothing is seasonal-only.
 
 ## Safety & responsibility

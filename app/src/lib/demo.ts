@@ -77,6 +77,12 @@ export async function demoRequest<T>(method: string, rawPath: string, body: any)
       await sleep(700);
       out = { title: 'A moment for me', summary: 'Sample summary (demo mode). With AWS connected, Amazon Bedrock writes this from your own words for you to review.', mood: 'calm' };
       break;
+    case 'POST /insights/weekly':
+      await sleep(700);
+      out = db.journal.length + db.activities.length < 2
+        ? { empty: true, headline: 'Your week is just beginning', insight: 'Save a couple of reflections or take a breathing break, and Lumi will gently notice patterns for you here.', tinyStep: 'Try one two-minute voice reflection tonight.' }
+        : { headline: 'Sample insight (demo mode)', insight: 'With AWS connected, Amazon Bedrock looks at your week’s reflections and moods and gently notices a pattern.', tinyStep: 'Take one short walk before dark.' };
+      break;
     case 'GET /prompt/daily':
       out = { date: now.slice(0, 10), prompt: 'What is one small thing that went better than expected today?', source: 'curated' };
       break;

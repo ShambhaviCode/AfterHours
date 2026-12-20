@@ -5,6 +5,7 @@ import { Mascot } from '../components/Mascot';
 import { Confetti, Icon, Page, Spinner, TopBar } from '../components/ui';
 import { api, type Progress } from '../lib/api';
 import { useSession } from '../lib/store';
+import { shareCard } from '../lib/shareCard';
 
 const ACTIVITIES = [
   { to: '/grow/breathe', e: '🌬️', t: 'Breathing break', d: '1–5 minutes of slow, guided breaths', c: 'tint-powder' },
@@ -235,9 +236,14 @@ export function Gratitude() {
         <Mascot state="celebrating" size={170} />
         <h1 className="display d-lg">Your heart says thank you.</h1>
         <div className="spacer" />
-        <button className="btn butter block" onClick={() => nav('/home')}>
-          Back home
-        </button>
+        <div className="stack" style={{ width: '100%' }}>
+          <button className="btn lavender block" onClick={() => shareCard({ eyebrow: 'Three good things', title: 'Small joys this winter', lines: filled.map((g) => `• ${g.trim()}`), theme: 'butter' }, 'afterhours-good-things.png').then((r) => r === 'downloaded' && toast('Card saved to your downloads'))}>
+            Share my good things
+          </button>
+          <button className="btn butter block" onClick={() => nav('/home')}>
+            Back home
+          </button>
+        </div>
       </Page>
     );
   return (

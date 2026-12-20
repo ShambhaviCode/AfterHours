@@ -63,6 +63,8 @@ beforeEach(() => {
   bedrock.on(ConverseCommand).callsFake((i) => {
     lastSystemPrompt = i.system[0].text;
     const asksJson = lastSystemPrompt.includes('Return only JSON');
+    if (lastSystemPrompt.includes('weekly look-back'))
+      return { output: { message: { role: 'assistant', content: [{ text: '{"headline":"Lighter on walking days","insight":"You showed up four times. Your bright days followed walks.","tinyStep":"Take one short walk before dark."}' }] } } };
     return {
       output: {
         message: {
@@ -221,6 +223,20 @@ describe('activities and deletion', () => {
   it('isolates users', async () => {
     await call('POST /journal', { title: 'mine' }, undefined, 'u1');
     expect(body(await call('GET /journal', undefined, undefined, 'u2')).items).toHaveLength(0);
+  });
+});
+
+describe('weekly insight', () => {
+  it('asks for more data when the week is empty, then uses Bedrock and caches', async () => {
+    let r = body(await call('POST /insights/weekly'));
+    expect(r.empty).toBe(true);
+    await call('POST /activities', { type: 'breathing', durationSec: 60 });
+    await call('POST /journal', { title: 'Walk', mood: 'bright' });
+    r = body(await call('POST /insights/weekly'));
+    expect(r.headline).toBe('Lighter on walking days');
+    expect(lastSystemPrompt).toContain('Never diagnose');
+    r = body(await call('POST /insights/weekly'));
+    expect(r.cached).toBe(true);
   });
 });
 

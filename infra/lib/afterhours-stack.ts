@@ -21,6 +21,7 @@ const ROUTES: { method: apigw.HttpMethod; path: string; fn: 'voice' | 'data' | '
   { method: apigw.HttpMethod.POST, path: '/speak', fn: 'voice' },
   { method: apigw.HttpMethod.POST, path: '/reflections/summarize', fn: 'voice' },
   { method: apigw.HttpMethod.GET, path: '/prompt/daily', fn: 'voice' },
+  { method: apigw.HttpMethod.POST, path: '/insights/weekly', fn: 'voice' },
   { method: apigw.HttpMethod.GET, path: '/profile', fn: 'data' },
   { method: apigw.HttpMethod.PUT, path: '/profile', fn: 'data' },
   { method: apigw.HttpMethod.GET, path: '/conversations', fn: 'data' },

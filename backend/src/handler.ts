@@ -15,6 +15,7 @@ export const routes: Record<string, Handler> = {
   'POST /speak': (u, e) => voice.speak(u, e),
   'POST /reflections/summarize': (u, e) => voice.summarise(u, e),
   'GET /prompt/daily': (u) => voice.dailyPrompt(u),
+  'POST /insights/weekly': (u) => voice.weekly(u),
 
   'GET /profile': (u) => data.getProfile(u),
   'PUT /profile': (u, e) => data.putProfile(u, e),
@@ -35,7 +36,7 @@ export const routes: Record<string, Handler> = {
 };
 
 export const ROUTE_GROUPS = {
-  voice: ['POST /transcribe', 'POST /chat', 'POST /speak', 'POST /reflections/summarize', 'GET /prompt/daily'],
+  voice: ['POST /transcribe', 'POST /chat', 'POST /speak', 'POST /reflections/summarize', 'GET /prompt/daily', 'POST /insights/weekly'],
   account: ['DELETE /data', 'DELETE /account'],
 };
 

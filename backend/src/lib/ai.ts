@@ -136,3 +136,28 @@ export function fallbackPrompt(date: string): string {
   const day = Math.floor(Date.parse(date) / 86_400_000);
   return FALLBACK_PROMPTS[Math.abs(day) % FALLBACK_PROMPTS.length];
 }
+
+export interface WeeklyInput {
+  entries: { title: string; summary?: string; mood?: string; kind: string; createdAt: string }[];
+  activity: Record<string, number>;
+}
+
+/** A gentle, non-clinical look back over the past 7 days. Never diagnoses or labels. */
+export async function weeklyInsight(input: WeeklyInput, profile: Profile): Promise<{ headline: string; insight: string; tinyStep: string }> {
+  const lang = languageOf(profile.language);
+  const system = [
+    'You write a short, warm weekly look-back for the AfterHours wellbeing app, based only on the data given.',
+    `Write in ${lang.name}, second person, encouraging and specific. Never diagnose, never name conditions, never mention medication.`,
+    'Notice one gentle pattern (for example moods on days with walks, breathing or gratitude), celebrate showing up, and offer one tiny, doable idea for next week. Suitable for all ages.',
+    'Return only JSON: {"headline": string (max 7 words), "insight": string (2 sentences), "tinyStep": string (1 sentence)}',
+  ].join('\n');
+  const data = JSON.stringify({ name: profile.name, ...input }).slice(0, 10000);
+  const raw = await converse(system, [{ role: 'user', content: [{ text: data }] }], 300, 0.6);
+  const m = raw.match(/\{[\s\S]*\}/);
+  try {
+    const j = JSON.parse(m ? m[0] : raw);
+    return { headline: String(j.headline ?? 'Your week').slice(0, 80), insight: String(j.insight ?? '').slice(0, 600), tinyStep: String(j.tinyStep ?? '').slice(0, 300) };
+  } catch {
+    return { headline: 'Your week', insight: raw.slice(0, 600), tinyStep: '' };
+  }
+}

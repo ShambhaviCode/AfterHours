@@ -123,6 +123,7 @@ export const api = {
     request<ChatResponse>('POST', '/chat', { message, ...opts }),
   speak: (text: string) => request<{ audio: { mime: string; base64: string } }>('POST', '/speak', { text }),
   summarise: (input: { conversationId?: string; text?: string }) => request<{ title: string; summary: string; mood: Mood }>('POST', '/reflections/summarize', input),
+  weeklyInsight: () => request<{ headline: string; insight: string; tinyStep: string; empty?: boolean }>('POST', '/insights/weekly'),
   dailyPrompt: () => request<{ date: string; prompt: string; source: string }>('GET', '/prompt/daily'),
   conversations: () => request<{ items: Conversation[] }>('GET', '/conversations'),
   conversation: (id: string) => request<{ conversation: Conversation; messages: ChatMessage[] }>('GET', `/conversations/${id}`),

@@ -2,7 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Mascot } from '../components/Mascot';
 import { Icon, Page, Particles } from '../components/ui';
-import { api, type JournalEntry, type Progress } from '../lib/api';
+import { api, ApiError, type JournalEntry, type Progress } from '../lib/api';
+import { shareCard } from '../lib/shareCard';
 import { MOODS, greeting, useSession } from '../lib/store';
 
 const CHECKIN_KEY = 'ah.checkin';
@@ -14,6 +15,16 @@ export function Home() {
   const [prompt, setPrompt] = useState<string | null>(null);
   const [recent, setRecent] = useState<JournalEntry[] | null>(null);
   const [failed, setFailed] = useState(false);
+  const [week, setWeek] = useState<null | 'loading' | { headline: string; insight: string; tinyStep: string; empty?: boolean }>(null);
+  const loadWeek = async () => {
+    setWeek('loading');
+    try {
+      setWeek(await api.weeklyInsight());
+    } catch (e) {
+      setWeek(null);
+      toast(e instanceof ApiError ? e.message : 'Couldn’t look back on your week just now.');
+    }
+  };
 
   useEffect(() => {
     const today = new Date().toDateString();
@@ -80,6 +91,33 @@ export function Home() {
             <Icon name="edit" size={20} /> Write
           </button>
         </div>
+      </section>
+
+      {/* Weekly insight */}
+      <section className="card tint-peach above stack" style={{ marginTop: 18, ['--gap' as string]: '10px' }} aria-live="polite">
+        <div className="row between">
+          <span className="chip" style={{ background: '#fff' }}>🔍 Your week, gently noticed</span>
+          <Mascot state={week === 'loading' ? 'thinking' : week && typeof week === 'object' ? 'encouraging' : 'idle'} size={54} />
+        </div>
+        {week && typeof week === 'object' ? (
+          <>
+            <h2 className="display d-sm">{week.headline}</h2>
+            <p style={{ margin: 0 }}>{week.insight}</p>
+            {week.tinyStep && <p className="small" style={{ margin: 0, fontWeight: 700 }}>🌱 Tiny step: {week.tinyStep}</p>}
+            {!week.empty && (
+              <button className="btn ghost sm" onClick={() => shareCard({ eyebrow: 'My week, gently noticed', title: week.headline, lines: [week.insight, week.tinyStep ? `Tiny step: ${week.tinyStep}` : ''].filter(Boolean), theme: 'butter' }, 'afterhours-week.png').then((r) => r === 'downloaded' && toast('Card saved to your downloads'))}>
+                Share as a card
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <p className="muted" style={{ margin: 0 }}>Lumi looks back over your last 7 days of reflections and moods, and spots one kind pattern.</p>
+            <button className="btn butter sm" disabled={week === 'loading'} onClick={loadWeek}>
+              {week === 'loading' ? 'Looking back…' : 'Look back on my week'}
+            </button>
+          </>
+        )}
       </section>
 
       {/* Big talk */}

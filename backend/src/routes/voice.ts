@@ -1,4 +1,4 @@
-import { converse, companionSystemPrompt, normaliseHistory, summariseReflection, generateDailyPrompt, fallbackPrompt, type Profile } from '../lib/ai.js';
+import { converse, companionSystemPrompt, normaliseHistory, summariseReflection, generateDailyPrompt, fallbackPrompt, weeklyInsight, type Profile } from '../lib/ai.js';
 import { transcribePcm, synthesize } from '../lib/speech.js';
 import { screenMessage } from '../lib/safety.js';
 import { getItem, putItem, queryPrefix, newId, updateFields } from '../lib/db.js';
@@ -121,4 +121,25 @@ export async function dailyPrompt(userId: string) {
     log('warn', 'daily_prompt_fallback', { err: String(err) });
     return json(200, { date: today, prompt: fallbackPrompt(today), source: 'curated' });
   }
+}
+
+export async function weekly(userId: string) {
+  const today = new Date().toISOString().slice(0, 10);
+  const cached = await getItem<{ date: string; insight: unknown }>(userId, 'INSIGHT#weekly');
+  if (cached?.date === today) return json(200, { ...(cached.insight as object), cached: true });
+  const since = new Date(Date.now() - 7 * 86_400_000).toISOString();
+  const [journal, acts] = await Promise.all([
+    queryPrefix<{ title: string; summary?: string; mood?: string; kind: string; createdAt: string }>(userId, 'JOURNAL#'),
+    queryPrefix<{ type: string; createdAt: string }>(userId, 'ACT#'),
+  ]);
+  const entries = journal.filter((j) => j.createdAt >= since).map(({ title, summary, mood, kind, createdAt }) => ({ title, summary, mood, kind, createdAt }));
+  const activity: Record<string, number> = {};
+  for (const a of acts) if (a.createdAt >= since) activity[a.type] = (activity[a.type] ?? 0) + 1;
+  if (entries.length + Object.values(activity).reduce((x, y) => x + y, 0) < 2) {
+    return json(200, { empty: true, headline: 'Your week is just beginning', insight: 'Save a couple of reflections or take a breathing break, and Lumi will gently notice patterns for you here.', tinyStep: 'Try one two-minute voice reflection tonight.' });
+  }
+  const profile = await loadProfile(userId);
+  const insight = await weeklyInsight({ entries, activity }, profile);
+  await putItem(userId, 'INSIGHT#weekly', { date: today, insight });
+  return json(200, insight);
 }

@@ -9,6 +9,7 @@ import { Recorder, micErrorMessage, type Recording } from '../lib/audio';
 import { isDemo } from '../lib/config';
 import { MOODS, localDay, useSession } from '../lib/store';
 import { MoodPicker } from './Talk';
+import { shareCard } from '../lib/shareCard';
 import type { VoiceState } from '../lib/useVoice';
 
 const KIND_LABEL: Record<string, string> = { text: '✍️ Written', voice: '🎙️ Voice', conversation: '💬 With Lumi', gratitude: '💛 Gratitude' };
@@ -471,6 +472,18 @@ export function JournalEntryScreen() {
               {entry.body}
             </div>
           )}
+          <button
+            className="btn lavender block sm"
+            onClick={() =>
+              shareCard(
+                { eyebrow: new Date(entry.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' }), title: entry.title, lines: [entry.summary || entry.body.slice(0, 320)], theme: entry.mood === 'calm' ? 'mint' : entry.mood === 'bright' ? 'butter' : 'lavender' },
+                'afterhours-reflection.png',
+              ).then((r) => r === 'downloaded' && toast('Card saved to your downloads'))
+            }
+          >
+            <Icon name="sparkle" size={20} /> Share as a card
+          </button>
+          <p className="small faint" style={{ margin: '-6px 0 0', textAlign: 'center' }}>Only the title and summary go on the card.</p>
           <button className="btn danger block sm" onClick={() => setConfirmDelete(true)}>
             <Icon name="trash" size={20} /> Delete reflection
           </button>

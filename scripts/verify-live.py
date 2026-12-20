@@ -94,6 +94,9 @@ check("Reflection persists in DynamoDB journal", s == 200 and any(i["id"] == jid
 s, r = call(data, "GET /progress")
 check("Progress counts the conversation and reflection", s == 200 and r["todayTasks"]["talk"] and r["todayTasks"]["reflection"])
 
+s, r = call(voice, "POST /insights/weekly")
+check("Bedrock weekly insight", s == 200 and r.get("headline") and not r.get("empty"), f"“{r.get('headline', '')}”")
+
 s, r = call(account, "DELETE /data")
 s2, r2 = call(data, "GET /journal")
 check("Data deletion removes everything for the user", s == 200 and s2 == 200 and not r2.get("items"), json.dumps(r.get("deleted")))
