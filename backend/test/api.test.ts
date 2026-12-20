@@ -226,6 +226,29 @@ describe('activities and deletion', () => {
   });
 });
 
+describe('letters to spring', () => {
+  it('seals a letter on the server until its unlock date', async () => {
+    const future = new Date(Date.now() + 90 * 86_400_000).toISOString();
+    const c = await call('POST /journal', { title: 'Dear spring me', body: 'You made it through winter.', kind: 'capsule', unlockAt: future });
+    expect(c.statusCode).toBe(201);
+    const listed = body(await call('GET /journal')).items[0];
+    expect(listed.locked).toBe(true);
+    expect(listed.body).toBe('');
+    expect(JSON.stringify(listed)).not.toContain('made it through');
+    expect((await call('PUT /journal/{id}', { body: 'peek' }, { id: listed.id })).statusCode).toBe(423);
+    // once the date passes, it opens
+    const key = [...store.keys()].find((k) => k.includes('JOURNAL#'))!;
+    store.get(key)!.unlockAt = new Date(Date.now() - 1000).toISOString();
+    const opened = body(await call('GET /journal')).items[0];
+    expect(opened.locked).toBeUndefined();
+    expect(opened.body).toBe('You made it through winter.');
+  });
+  it('validates unlock dates', async () => {
+    expect((await call('POST /journal', { title: 'x', kind: 'capsule', unlockAt: new Date().toISOString() })).statusCode).toBe(400);
+    expect((await call('POST /journal', { title: 'x', kind: 'text', unlockAt: new Date(Date.now() + 9e8).toISOString() })).statusCode).toBe(400);
+  });
+});
+
 describe('weekly insight', () => {
   it('asks for more data when the week is empty, then uses Bedrock and caches', async () => {
     let r = body(await call('POST /insights/weekly'));

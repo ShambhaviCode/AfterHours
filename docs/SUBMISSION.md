@@ -13,7 +13,7 @@ AfterHours is a voice-first companion for the hardest hour of a winter day: the 
 ### 1. Who it's for, and why they'd use it this season
 **For:** students and young professionals (13+, with extra safeguards for teens) whose winter evenings get long, dark and quiet. Typical users are people away from home for the holidays, people working late as the sun sets at 5 pm, and anyone whose walks, meet-ups and bedtime slip when it's cold.
 
-**Why now:** winter is when routines and social contact thin out. AfterHours gives them a two-minute evening ritual. Tap the mic, say how the day went, and Lumi answers out loud with a kind follow-up. Then save it, take a breathing break, or note three good things.
+**Why now:** winter is when routines and social contact thin out, and Letters to Spring turns the season itself into something to look forward to. AfterHours gives them a two-minute evening ritual. Tap the mic, say how the day went, and Lumi answers out loud with a kind follow-up. Then save it, take a breathing break, or note three good things.
 
 **What it helps them do:** put a heavy day into words without typing, notice patterns on the reflections calendar, and keep small habits going until spring. Lumi's reactions and the confetti make it fun, and a reflection is easy to share by reading it aloud to someone.
 
@@ -41,6 +41,7 @@ Typing a journal entry at 10 pm when you're tired is a real barrier. Speaking is
 - **Tiny resets for long evenings.** Guided breathing, three good things, one reflection question, and tiny habits ("step outside for five minutes", "message someone you care about"). Progress celebrates showing up, never streaks or scores.
 - **See your season.** A reflections calendar and mood distribution show how your weeks have felt.
 - **Your week, gently noticed.** One tap and Bedrock looks over the last 7 days of reflections, moods and activities. It spots one kind pattern and suggests one tiny step, with no diagnosis and no scores.
+- **💌 Letters to Spring (our signature winter feature).** In the darkest weeks, speak or write a letter to the you who made it through winter. It is sealed **on the server** until the first day of spring (or a date you choose). Even the owner can't read or edit it early, and the journal shows a countdown until it opens.
 - **Shareable cards.** Turn a reflection, your three good things or your weekly insight into a pastel Lumi card sized for Instagram and WhatsApp. It opens the phone's share sheet, and only the title and summary go on the card.
 - **Useful all year.** Winter is where the need is sharpest, but nothing is seasonal-only.
 

@@ -3,11 +3,16 @@ import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { Mascot } from '../components/Mascot';
 import { Confetti, Icon, Page, Spinner, TopBar } from '../components/ui';
-import { api, type Progress } from '../lib/api';
+import { api, ApiError, type Progress } from '../lib/api';
+import { Recorder, micErrorMessage } from '../lib/audio';
+import { MicButton } from '../components/MicButton';
+import { Waveform } from '../components/Waveform';
+import type { VoiceState } from '../lib/useVoice';
 import { useSession } from '../lib/store';
 import { shareCard } from '../lib/shareCard';
 
 const ACTIVITIES = [
+  { to: '/grow/letter', e: '💌', t: 'Letter to Spring', d: 'A note to future you, sealed until winter ends', c: 'tint-peach' },
   { to: '/grow/breathe', e: '🌬️', t: 'Breathing break', d: '1–5 minutes of slow, guided breaths', c: 'tint-powder' },
   { to: '/grow/gratitude', e: '💛', t: 'Gratitude moment', d: 'Three good things, big or tiny', c: 'tint-butter' },
   { to: '/grow/reflect', e: '🪞', t: 'Self-reflection', d: 'One thoughtful question, a few lines', c: 'tint-lavender' },
@@ -390,6 +395,117 @@ export function Habits() {
             </button>
           );
         })}
+      </div>
+    </Page>
+  );
+}
+
+/* ---------------- Letters to Spring ---------------- */
+function nextSpring(now = new Date()) {
+  const y = now.getMonth() > 2 || (now.getMonth() === 2 && now.getDate() >= 20) ? now.getFullYear() + 1 : now.getFullYear();
+  return new Date(y, 2, 20, 9, 0, 0);
+}
+const UNLOCKS = () => {
+  const now = new Date();
+  const inDays = (d: number) => new Date(now.getFullYear(), now.getMonth(), now.getDate() + d, 9, 0, 0);
+  return [
+    { id: 'spring', label: 'First day of spring', date: nextSpring(now), e: '🌷' },
+    { id: 'month', label: 'In one month', date: inDays(30), e: '🗓️' },
+    { id: 'quarter', label: 'In three months', date: inDays(91), e: '🌱' },
+  ];
+};
+
+export function Letter() {
+  const nav = useNavigate();
+  const { profile, toast } = useSession();
+  const opts = UNLOCKS();
+  const [pick, setPick] = useState(opts[0].id);
+  const [title, setTitle] = useState('');
+  const [body, setBody] = useState('');
+  const [rec] = useState(() => new Recorder());
+  const [vstate, setV] = useState<VoiceState>('ready');
+  const [busy, setBusy] = useState(false);
+  const [sealed, setSealed] = useState<Date | null>(null);
+  useEffect(() => () => rec.cancel(), [rec]);
+  const when = opts.find((o) => o.id === pick)!.date;
+
+  const mic = async () => {
+    if (vstate === 'listening') {
+      const r = await rec.stop();
+      if (r.seconds < 0.6) return setV('ready');
+      setV('processing');
+      try {
+        const { transcript } = await api.transcribe(r.base64, profile.language);
+        setBody((b) => (b ? `${b} ${transcript}` : transcript));
+      } catch (e) {
+        toast(e instanceof ApiError ? e.message : 'Transcription failed');
+      }
+      return setV('ready');
+    }
+    try {
+      await rec.start();
+      setV('listening');
+    } catch (e) {
+      toast(micErrorMessage(e));
+    }
+  };
+
+  const seal = async () => {
+    setBusy(true);
+    try {
+      await api.createJournal({ title: title.trim() || `Dear me, on ${when.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}`, body: body.trim(), kind: 'capsule', unlockAt: when.toISOString() });
+      setSealed(when);
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'Couldn’t seal your letter');
+      setBusy(false);
+    }
+  };
+
+  if (sealed)
+    return (
+      <Page className="sky-lavender center">
+        <Confetti pieces={50} />
+        <div className="spacer" />
+        <div style={{ fontSize: '5rem' }} aria-hidden="true">💌</div>
+        <Mascot state="celebrating" size={150} />
+        <h1 className="display d-lg">Sealed until {sealed.toLocaleDateString(undefined, { day: 'numeric', month: 'long' })}</h1>
+        <p className="lede">Future you will open this when the days are longer. Until then it stays locked, even from you.</p>
+        <div className="spacer" />
+        <button className="btn lavender block" onClick={() => nav('/journal?kind=capsule')}>See my letters</button>
+      </Page>
+    );
+
+  return (
+    <Page className="sky-lavender">
+      <TopBar title="Letter to Spring" />
+      <div className="row" style={{ alignItems: 'flex-end', ['--gap' as string]: '6px' }}>
+        <h1 className="display d-md grow">Write to the you who made it through winter</h1>
+        <Mascot state="encouraging" size={80} />
+      </div>
+      <p className="muted">What do you hope for? What are you getting through right now? It stays sealed until the day you pick.</p>
+      <div className="stack" style={{ ['--gap' as string]: '10px' }} role="radiogroup" aria-label="When should it open?">
+        {opts.map((o) => (
+          <button key={o.id} type="button" className="option" role="radio" aria-checked={pick === o.id} onClick={() => setPick(o.id)} style={{ minHeight: 64 }}>
+            <span className="bubble" style={{ width: 44, height: 44 }}>{o.e}</span>
+            <span className="stack" style={{ gap: 0 }}>
+              <span>{o.label}</span>
+              <span className="small muted" style={{ fontWeight: 500 }}>{o.date.toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+            </span>
+            {pick === o.id && <span className="check"><Icon name="check" size={18} stroke={3} /></span>}
+          </button>
+        ))}
+      </div>
+      <div className="card stack center" style={{ marginTop: 14, ['--gap' as string]: '6px' }}>
+        <Waveform active={vstate === 'listening'} getLevel={() => rec.level()} color="#8A6FE0" height={34} />
+        <MicButton state={vstate} onClick={mic} getLevel={() => rec.level()} size={78} />
+        <span className="small" style={{ fontWeight: 700 }}>{vstate === 'listening' ? 'Listening… tap to finish' : vstate === 'processing' ? 'Turning your voice into words…' : 'Speak it, or write below'}</span>
+      </div>
+      <div className="stack" style={{ marginTop: 12 }}>
+        <input className="input" aria-label="Letter title" placeholder="Title (optional)" value={title} maxLength={120} onChange={(e) => setTitle(e.target.value)} />
+        <textarea className="textarea" aria-label="Your letter" placeholder="Dear future me…" value={body} maxLength={20000} onChange={(e) => setBody(e.target.value)} />
+        <button className="btn lavender block" disabled={!body.trim() || busy || vstate !== 'ready'} onClick={seal}>
+          {busy ? <Spinner /> : `💌 Seal until ${when.toLocaleDateString(undefined, { day: 'numeric', month: 'short' })}`}
+        </button>
       </div>
     </Page>
   );

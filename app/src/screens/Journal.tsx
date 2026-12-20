@@ -12,7 +12,11 @@ import { MoodPicker } from './Talk';
 import { shareCard } from '../lib/shareCard';
 import type { VoiceState } from '../lib/useVoice';
 
-const KIND_LABEL: Record<string, string> = { text: '✍️ Written', voice: '🎙️ Voice', conversation: '💬 With Lumi', gratitude: '💛 Gratitude' };
+const KIND_LABEL: Record<string, string> = { text: '✍️ Written', voice: '🎙️ Voice', conversation: '💬 With Lumi', gratitude: '💛 Gratitude', capsule: '💌 Letter to Spring' };
+
+export function daysUntil(iso: string) {
+  return Math.max(0, Math.ceil((Date.parse(iso) - Date.now()) / 86_400_000));
+}
 
 export function JournalList() {
   const nav = useNavigate();
@@ -102,7 +106,7 @@ export function JournalList() {
         <input id="jsearch" className="input" style={{ paddingLeft: 46, background: '#fff' }} placeholder="Search your reflections" value={q} onChange={(e) => setQ(e.target.value)} />
       </div>
       <div className="row" style={{ overflowX: 'auto', marginTop: 12, paddingBottom: 6, ['--gap' as string]: '8px', marginInline: -22, paddingInline: 22 }}>
-        {['all', 'text', 'voice', 'conversation', 'gratitude'].map((k) => (
+        {['all', 'text', 'voice', 'conversation', 'gratitude', 'capsule'].map((k) => (
           <button key={k} className="pill-btn" style={{ whiteSpace: 'nowrap' }} aria-pressed={kind === k} onClick={() => setFilter('kind', k)}>
             {k === 'all' ? 'All' : KIND_LABEL[k]}
           </button>
@@ -156,7 +160,7 @@ export function JournalList() {
               <span className="grow stack" style={{ ['--gap' as string]: '4px', minWidth: 0 }}>
                 <strong style={{ fontFamily: 'var(--font-display)', fontSize: '1.08rem' }}>{e.title}</strong>
                 <span className="small muted" style={{ display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>
-                  {e.summary || e.body}
+                  {e.locked && e.unlockAt ? `🔒 Sealed · opens ${new Date(e.unlockAt).toLocaleDateString(undefined, { day: 'numeric', month: 'long' })} (${daysUntil(e.unlockAt)} days)` : e.summary || e.body}
                 </span>
                 <span className="row" style={{ ['--gap' as string]: '6px', flexWrap: 'wrap' }}>
                   <span className="chip">{KIND_LABEL[e.kind]}</span>
@@ -432,12 +436,30 @@ export function JournalEntryScreen() {
         title={new Date(entry.createdAt).toLocaleDateString(undefined, { dateStyle: 'medium' })}
         onBack={() => nav('/journal')}
         right={
-          <button className="icon-btn" onClick={() => setEdit(!edit)} aria-label={edit ? 'Cancel editing' : 'Edit reflection'}>
-            <Icon name={edit ? 'close' : 'edit'} />
-          </button>
+          entry.locked ? undefined : (
+            <button className="icon-btn" onClick={() => setEdit(!edit)} aria-label={edit ? 'Cancel editing' : 'Edit reflection'}>
+              <Icon name={edit ? 'close' : 'edit'} />
+            </button>
+          )
         }
       />
-      {!edit ? (
+      {entry.locked && entry.unlockAt ? (
+        <article className="stack center" style={{ textAlign: 'center', ['--gap' as string]: '14px' }}>
+          <div style={{ fontSize: '5rem', lineHeight: 1 }} aria-hidden="true">💌</div>
+          <span className="chip" style={{ alignSelf: 'center' }}>Letter to Spring</span>
+          <h1 className="display d-lg">{entry.title}</h1>
+          <div className="card tint-lavender stack center" style={{ ['--gap' as string]: '4px' }}>
+            <span className="display" style={{ fontSize: '3.2rem' }}>{daysUntil(entry.unlockAt)}</span>
+            <strong>days until it opens</strong>
+            <span className="small muted">Sealed on {new Date(entry.createdAt).toLocaleDateString(undefined, { dateStyle: 'long' })} · opens {new Date(entry.unlockAt).toLocaleDateString(undefined, { dateStyle: 'long' })}</span>
+          </div>
+          <p className="muted" style={{ margin: 0 }}>Not even you can peek. It’s kept sealed on the server until the day arrives.</p>
+          <Mascot state="encouraging" size={110} />
+          <button className="btn danger block sm" onClick={() => setConfirmDelete(true)}>
+            <Icon name="trash" size={20} /> Delete letter
+          </button>
+        </article>
+      ) : !edit ? (
         <article className="stack" style={{ ['--gap' as string]: '14px' }}>
           <div className="row" style={{ ['--gap' as string]: '8px', flexWrap: 'wrap' }}>
             <span className="chip">{KIND_LABEL[entry.kind]}</span>

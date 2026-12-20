@@ -22,6 +22,7 @@ const load = (): DemoDb => {
 };
 const save = (db: DemoDb) => localStorage.setItem(KEY, JSON.stringify(db));
 const id = () => Date.now().toString(36) + Math.random().toString(16).slice(2, 8);
+const seal = (j: any) => (j.kind === 'capsule' && j.unlockAt && Date.parse(j.unlockAt) > Date.now() ? { ...j, body: '', summary: undefined, locked: true } : j);
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 const SAMPLE_REPLIES = [
@@ -97,12 +98,12 @@ export async function demoRequest<T>(method: string, rawPath: string, body: any)
       out = { deleted: true };
       break;
     case 'GET /journal':
-      out = { items: [...db.journal].sort((a, b) => b.createdAt.localeCompare(a.createdAt)) };
+      out = { items: [...db.journal].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).map(seal) };
       break;
     case 'POST /journal': {
       const item = { id: id(), kind: 'text', body: '', ...body, createdAt: now, updatedAt: now };
       db.journal.push(item);
-      out = { item };
+      out = { item: seal(item) };
       break;
     }
     case 'PUT /journal/{id}': {

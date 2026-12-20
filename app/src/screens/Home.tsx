@@ -166,6 +166,7 @@ export function Home() {
           { to: '/grow/gratitude', e: '💛', l: 'Gratitude', c: 'tint-butter' },
           { to: '/grow/reflect', e: '🪞', l: 'Reflect', c: 'tint-lavender' },
           { to: '/grow/habits', e: '🌱', l: 'Habits', c: 'tint-mint' },
+          { to: '/grow/letter', e: '💌', l: 'Letter to Spring', c: 'tint-peach' },
         ].map((a) => (
           <Link key={a.to} to={a.to} className={`card ${a.c} stack center`} style={{ minWidth: 110, padding: 14, textDecoration: 'none', color: 'inherit', ['--gap' as string]: '4px' }}>
             <span style={{ fontSize: '2rem' }}>{a.e}</span>

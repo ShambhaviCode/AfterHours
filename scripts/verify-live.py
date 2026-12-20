@@ -94,6 +94,12 @@ check("Reflection persists in DynamoDB journal", s == 200 and any(i["id"] == jid
 s, r = call(data, "GET /progress")
 check("Progress counts the conversation and reflection", s == 200 and r["todayTasks"]["talk"] and r["todayTasks"]["reflection"])
 
+future = time.strftime("%Y-%m-%dT%H:%M:%S.000Z", time.gmtime(time.time() + 30 * 86400))
+s, r = call(data, "POST /journal", {"title": "Dear spring me", "body": "secret-spring-words", "kind": "capsule", "unlockAt": future})
+s2, r2 = call(data, "GET /journal")
+letter = next((i for i in r2.get("items", []) if i.get("kind") == "capsule"), {})
+check("Letter to Spring sealed on the server", s == 201 and letter.get("locked") and "secret-spring-words" not in json.dumps(r2))
+
 s, r = call(voice, "POST /insights/weekly")
 check("Bedrock weekly insight", s == 200 and r.get("headline") and not r.get("empty"), f"“{r.get('headline', '')}”")
 

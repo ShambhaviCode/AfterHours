@@ -48,7 +48,10 @@ export interface JournalEntry {
   id: string;
   title: string;
   body: string;
-  kind: 'text' | 'voice' | 'conversation' | 'gratitude';
+  kind: 'text' | 'voice' | 'conversation' | 'gratitude' | 'capsule';
+  unlockAt?: string;
+  locked?: boolean;
+  hasAudio?: boolean;
   summary?: string;
   mood?: Mood;
   tags?: string[];

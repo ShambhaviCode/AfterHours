@@ -57,7 +57,8 @@ export const SummariseBody = z
 export const JournalCreate = z.object({
   title: shortText(120).min(1),
   body: z.string().trim().max(20000).default(''),
-  kind: z.enum(['text', 'voice', 'conversation', 'gratitude']).default('text'),
+  kind: z.enum(['text', 'voice', 'conversation', 'gratitude', 'capsule']).default('text'),
+  unlockAt: z.string().datetime().optional(),
   summary: shortText(2000).optional(),
   mood: z.enum(['bright', 'calm', 'mixed', 'heavy', 'tender']).optional(),
   tags: z.array(shortText(30)).max(10).optional(),
@@ -65,7 +66,7 @@ export const JournalCreate = z.object({
   audioKey: shortText(200).optional(),
 });
 
-export const JournalUpdate = JournalCreate.partial().strict();
+export const JournalUpdate = JournalCreate.omit({ kind: true, unlockAt: true }).partial().strict();
 
 export const ActivityCreate = z.object({
   type: z.enum(['breathing', 'gratitude', 'reflection', 'habit', 'checkin']),

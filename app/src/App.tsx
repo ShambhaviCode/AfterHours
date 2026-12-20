@@ -11,7 +11,7 @@ import { FirstTalk, Celebrate, Personalize, Commit, Ready, ONBOARDING_PATHS } fr
 import { Home } from './screens/Home';
 import { Talk } from './screens/Talk';
 import { JournalList, JournalNew, JournalEntryScreen } from './screens/Journal';
-import { GrowHub, Breathe, Gratitude, Reflect, Habits } from './screens/Grow';
+import { GrowHub, Breathe, Gratitude, Reflect, Habits, Letter } from './screens/Grow';
 import { Me } from './screens/Me';
 import { Settings, Legal } from './screens/Settings';
 
@@ -88,6 +88,7 @@ function AnimatedRoutes() {
           <Route path="/grow/gratitude" element={<RequireAuth><Gratitude /></RequireAuth>} />
           <Route path="/grow/reflect" element={<RequireAuth><Reflect /></RequireAuth>} />
           <Route path="/grow/habits" element={<RequireAuth><Habits /></RequireAuth>} />
+          <Route path="/grow/letter" element={<RequireAuth><Letter /></RequireAuth>} />
           <Route path="/me" element={<RequireAuth nav><Me /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="/legal/:doc" element={<Legal />} />
