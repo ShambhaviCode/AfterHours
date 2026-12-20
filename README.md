@@ -86,7 +86,7 @@ npm run typecheck # all three workspaces
 npm run synth     # cdk synth (requires a built backend + app)
 ```
 
-See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) and [`docs/DEMO.md`](docs/DEMO.md).
+See [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md), [`docs/DEMO.md`](docs/DEMO.md) and the Winter Hacks write-up in [`docs/SUBMISSION.md`](docs/SUBMISSION.md).
 
 ## License
 
